@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Dataset -- MVTec AD is CC BY-NC-SA 4.0: download it yourself, never commit it
+data/
+
+# Training artifacts (regenerable; small summary figures/metrics under results/ are committed)
+checkpoints/
+*.pt
+*.pth
+results/**/cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Original Colab download (16 MB of embedded outputs) -- kept locally; the stripped copy is notebooks/archive/
+/industrialdefectdetection.ipynb
