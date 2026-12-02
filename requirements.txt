@@ -1,0 +1,10 @@
+# Versions this was developed and verified with (CPU). On Colab the preinstalled torch/torchvision work as-is.
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+scikit-learn>=1.5
+matplotlib>=3.8
+pillow>=10.0
+
+# Development
+pytest>=8.0
