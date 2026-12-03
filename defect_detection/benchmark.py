@@ -22,18 +22,29 @@ TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
 OBJECTS = ["bottle", "cable", "capsule", "hazelnut", "metal_nut", "pill", "screw", "toothbrush", "transistor",
            "zipper"]
 CATEGORIES = TEXTURES + OBJECTS
-TABLE_METRICS = [("image_auroc", "Image AUROC"), ("pixel_auroc", "Pixel AUROC"), ("aupro_30", "AUPRO@0.3"),
+CI = "image_auroc_ci95"  # pseudo-key: cell shows the bootstrap interval, averaged over seeds
+TABLE_METRICS = [("image_auroc", "Image AUROC"), (CI, "Image AUROC 95% CI (test sampling)"),
+                 ("pixel_auroc", "Pixel AUROC"), ("aupro_30", "AUPRO@0.3"),
                  ("iou_top_percent_defects", "IoU (top 5%)"), ("saliency_pixel_auroc", "Saliency pixel AUROC"),
                  ("saliency_aupro_30", "Saliency AUPRO@0.3"),
                  ("defect_recall_at_val_threshold", "Recall @ val thr"),
                  ("good_false_positive_rate_at_val_threshold", "FPR @ val thr")]
 ABLATION_METRICS = [(f"{kind}_auroc_{m}", f"{kind.capitalize()} {m}") for kind in ("image", "pixel")
                     for m in SCORE_METHODS]
+SELECTION_METRICS = ([(f"synthetic_val_auroc_{m}", f"Synthetic val {m}") for m in SCORE_METHODS]
+                     + [("image_auroc_val_selected", "Test image AUROC, val-selected"),
+                        ("image_auroc", f"Test image AUROC, fixed default ({Config.score_method})")])
 
 
 def _table(summaries: dict[str, dict], metrics: list[tuple[str, str]]) -> list[str]:
     def cell(s, k):
+        if k == CI:
+            return f"{s[CI + '_low']['mean']:.3f}–{s[CI + '_high']['mean']:.3f}"
         return f"{s[k]['mean']:.3f} ± {s[k]['std']:.3f}"
+
+    def mean_cell(k):
+        # Per-category CIs do not average into a CI of the category mean, so leave that cell empty.
+        return "—" if k == CI else f"**{sum(s[k]['mean'] for s in summaries.values()) / len(summaries):.3f}**"
 
     lines = ["| Category | " + " | ".join(name for _, name in metrics) + " |", "|---|" + "---|" * len(metrics)]
     for group, cats in (("Textures", TEXTURES), ("Objects", OBJECTS)):
@@ -43,8 +54,7 @@ def _table(summaries: dict[str, dict], metrics: list[tuple[str, str]]) -> list[s
         lines.append(f"| *{group}* |" + " |" * len(metrics))
         lines += [f"| {c} | " + " | ".join(cell(summaries[c], k) for k, _ in metrics) + " |" for c in present]
     # Mean over categories of the per-category means (the standard MVTec headline number).
-    lines.append("| **Mean** | " + " | ".join(
-        f"**{sum(s[k]['mean'] for s in summaries.values()) / len(summaries):.3f}**" for k, _ in metrics) + " |")
+    lines.append("| **Mean** | " + " | ".join(mean_cell(k) for k, _ in metrics) + " |")
     return lines
 
 
@@ -59,6 +69,9 @@ def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int,
     lines += _table(summaries, TABLE_METRICS)
     lines += ["", "Scoring ablation (same trained decoders, AUROC of each score method):", ""]
     lines += _table(summaries, ABLATION_METRICS)
+    lines += ["", "Label-free selection: AUROC on good validation images vs. their CutPaste twins, and the real "
+              "test AUROC of the method each seed selected:", ""]
+    lines += _table(summaries, SELECTION_METRICS)
     return "\n".join(lines) + "\n"
 
 

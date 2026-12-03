@@ -6,9 +6,12 @@ from PIL import Image
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import aupro, compute_level_maps, evaluate, headline_metrics, level_stats
+from defect_detection.evaluate import (aupro, bootstrap_auroc_ci, compute_level_maps, evaluate, headline_metrics,
+                                       level_stats)
 from defect_detection.model import FeatureReconstructor, FrozenResNet18Features
 from defect_detection.patchcore import PatchCore, greedy_coreset
+from defect_detection.run import run_category
+from defect_detection.synthetic import CutPasteSet
 from defect_detection.scoring import (SCORE_METHODS, LevelStats, anomaly_map, gaussian_smooth, image_scores,
                                       method_map, normalize_per_image, standardized_map, top_percent_iou)
 from defect_detection.train import extract_features, split_indices, train_decoders
@@ -246,3 +249,42 @@ def test_aupro_weights_regions_equally_whatever_their_size():
     maps = np.random.default_rng(0).random(masks.shape)
     maps[0][masks[0] == 1] = 2.0
     assert aupro(maps, masks) == pytest.approx(0.575, abs=0.02)
+
+
+def test_cutpaste_changes_only_the_masked_patch_and_is_deterministic(mvtec_root):
+    # Pixels outside the pasted rectangle must be untouched (up to the normalize/denormalize round trip).
+    base = MVTecCategory(mvtec_root, "widget", "test", SIZE)
+    synth = CutPasteSet(base, [0, 2], seed=0)
+    image, label, mask = synth[1]
+    original = base[2][0]
+    assert label == 1 and mask.dtype == torch.uint8 and 0.02 * SIZE ** 2 * 0.5 <= mask.sum() <= 0.15 * SIZE ** 2 * 1.5
+    assert torch.allclose(image[:, mask == 0], original[:, mask == 0], atol=1e-5)
+    assert torch.equal(synth[1][0], CutPasteSet(base, [0, 2], seed=0)[1][0])
+    assert not torch.equal(synth[1][2], CutPasteSet(base, [0, 2], seed=1)[1][2])
+
+
+def test_bootstrap_ci_brackets_the_estimate():
+    rng = np.random.default_rng(0)
+    labels = np.r_[np.ones(40), np.zeros(20)].astype(int)
+    scores = labels + rng.normal(0, 0.8, len(labels))
+    lo, hi = bootstrap_auroc_ci(labels, scores, n_boot=300)
+    from sklearn.metrics import roc_auc_score
+    assert lo < roc_auc_score(labels, scores) < hi and hi - lo < 0.4
+    assert bootstrap_auroc_ci(labels, labels.astype(float), n_boot=50) == (1.0, 1.0)
+
+
+@pytest.mark.parametrize("method", ["reconstruction", "patchcore"])
+def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method):
+    import json
+    cfg = Config(data_root=str(mvtec_root), category="widget", img_size=SIZE, epochs=3, batch_size=4)
+    enc = FrozenResNet18Features(pretrained=False)
+    summary = run_category(cfg, [0, 1], tmp_path / "out", encoder=enc, method=method)
+    saved = json.loads((tmp_path / "out" / "metrics.json").read_text())
+    assert saved["method"] == method and set(saved["per_seed"]) == {"0", "1"}
+    for key in ("image_auroc", "image_auroc_ci95_low", "pixel_auroc", "aupro_30", "val_threshold"):
+        assert key in summary
+    assert len(saved["test_images"]["scores"]["0"]) == len(saved["test_images"]["label"])
+    assert (tmp_path / "out" / "roc.png").exists() and (tmp_path / "out" / "examples.png").exists()
+    if method == "reconstruction":
+        assert "image_auroc_val_selected" in summary and "saliency_aupro_30" in summary
+        assert saved["training"]["0"]["selected_method"] in SCORE_METHODS

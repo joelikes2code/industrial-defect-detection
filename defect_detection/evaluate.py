@@ -125,6 +125,34 @@ def aupro(maps: np.ndarray, masks: np.ndarray, max_fpr: float = 0.3) -> float:
     return float(np.sum(np.diff(fpr) * (pro[1:] + pro[:-1]) / 2) / max_fpr)  # trapezoid rule
 
 
+def bootstrap_auroc_ci(labels: np.ndarray, scores: np.ndarray, n_boot: int = 1000, seed: int = 0,
+                       level: float = 0.95) -> tuple[float, float]:
+    """Percentile interval of image AUROC over test images resampled with replacement, separately within
+    the defective and the good images (so every resample keeps both classes). This is the test-SAMPLING
+    uncertainty, which seed-to-seed std does not capture."""
+    rng = np.random.default_rng(seed)
+    pos, neg = np.flatnonzero(labels == 1), np.flatnonzero(labels == 0)
+    aucs = []
+    for _ in range(n_boot):
+        idx = np.r_[rng.choice(pos, len(pos)), rng.choice(neg, len(neg))]
+        aucs.append(roc_auc_score(labels[idx], scores[idx]))
+    tail = (1 - level) / 2 * 100
+    return float(np.percentile(aucs, tail)), float(np.percentile(aucs, 100 - tail))
+
+
+def synthetic_selection(val: LevelMaps, synth: LevelMaps, stats: LevelStats, cfg: Config) -> tuple[dict, str]:
+    """AUROC of every score method on good validation images vs. their CutPaste twins, and the method
+    with the best one (ties go to cfg.score_method). Uses no real defect and no test image."""
+    labels = np.r_[np.zeros(len(val.e2)), np.ones(len(synth.e2))]
+    out = {}
+    for m in SCORE_METHODS:
+        s = np.r_[scores_for(maps_for(val, m, stats, cfg), m, cfg).numpy(),
+                  scores_for(maps_for(synth, m, stats, cfg), m, cfg).numpy()]
+        out[f"synthetic_val_auroc_{m}"] = float(roc_auc_score(labels, s))
+    best = max(SCORE_METHODS, key=lambda m: (out[f"synthetic_val_auroc_{m}"], m == cfg.score_method))
+    return out, best
+
+
 def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndarray, labels: np.ndarray,
                      masks: torch.Tensor, cfg: Config) -> dict:
     """Image/pixel AUROC, localization IoU and validation-threshold metrics. Shared by every method, so the
@@ -133,8 +161,11 @@ def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndar
     gt = masks.numpy()
     threshold = float(np.percentile(val_scores, cfg.val_threshold_percentile))
     pred = scores > threshold
+    ci_low, ci_high = bootstrap_auroc_ci(labels, scores)
     return {
         "image_auroc": float(roc_auc_score(labels, scores)),
+        "image_auroc_ci95_low": ci_low,
+        "image_auroc_ci95_high": ci_high,
         "pixel_auroc": float(roc_auc_score(gt.ravel(), maps.numpy().ravel())),
         "aupro_30": aupro(maps.numpy(), gt),
         "iou_top_percent_defects": float(np.mean([

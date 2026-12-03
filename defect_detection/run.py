@@ -15,9 +15,10 @@ import torch
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
 from defect_detection.evaluate import (compute_level_maps, evaluate, headline_metrics, level_stats, maps_for,
-                                       saliency_maps, scores_for)
+                                       saliency_maps, scores_for, synthetic_selection)
 from defect_detection.model import FrozenResNet18Features
 from defect_detection.patchcore import PatchCore
+from defect_detection.synthetic import CutPasteSet
 from defect_detection.train import extract_features, split_indices, train_decoders
 from defect_detection.visualize import plot_examples, plot_roc
 
@@ -94,11 +95,20 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
             val_lm = compute_level_maps(result.model, val_part, cfg, device)
             sal = saliency_maps(encoder, result.model, test_set, stats, cfg, device)
             per_seed[seed] = evaluate(test_lm, val_lm, stats, labels, masks, cfg, saliency=sal)
+            # Label-free choice of score method: good validation images vs. their CutPaste twins.
+            synth = extract_features(encoder, CutPasteSet(train_set, va_idx.tolist(), seed), device)
+            selection, chosen = synthetic_selection(val_lm, compute_level_maps(result.model, synth, cfg, device),
+                                                    stats, cfg)
+            per_seed[seed].update(selection)
+            per_seed[seed]["image_auroc_val_selected"] = per_seed[seed][f"image_auroc_{chosen}"]
+            per_seed[seed]["pixel_auroc_val_selected"] = per_seed[seed][f"pixel_auroc_{chosen}"]
             maps = maps_for(test_lm, cfg.score_method, stats, cfg)
             scores = scores_for(maps, cfg.score_method, cfg)
-            map_title, note = "Feature-reconstruction error", f"best epoch {result.best_epoch}/{len(result.val_loss)}"
+            map_title = "Feature-reconstruction error"
+            note = f"best epoch {result.best_epoch}/{len(result.val_loss)} | val-selected {chosen}"
             training[seed] = {"best_epoch": result.best_epoch, "epochs_run": len(result.val_loss),
                               "best_val_loss": result.best_val_loss, "level_stats": asdict(stats),
+                              "selected_method": chosen,
                               "train_loss": result.train_loss, "val_loss": result.val_loss}
         scores_by_seed[seed] = scores.numpy()
         m = per_seed[seed]
@@ -121,6 +131,10 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
         "method": method, "config": asdict(cfg), "seeds": seeds, "device": str(device),
         "test_set": {"n": len(test_set), "defective": int(labels.sum()), "good": int((labels == 0).sum())},
         "summary": summary, "per_seed": per_seed, "training": training,
+        # Per-image test scores of the reported method, so later analyses (bootstrap, per-defect-type
+        # breakdowns, method comparisons) need no rerun.
+        "test_images": {"defect_type": [t for _, t in test_set.samples], "label": labels.tolist(),
+                        "scores": {str(s): v.tolist() for s, v in scores_by_seed.items()}},
     }, indent=2))
 
     print(f"\n{cfg.category}: mean +/- std over {len(seeds)} seeds")
