@@ -83,6 +83,26 @@ def saliency_maps(encoder: FrozenResNet18Features, model: FeatureReconstructor, 
     return torch.cat(out)
 
 
+def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndarray, labels: np.ndarray,
+                     masks: torch.Tensor, cfg: Config) -> dict:
+    """Image/pixel AUROC, localization IoU and validation-threshold metrics. Shared by every method, so the
+    reconstruction model and the PatchCore baseline are scored by identical code."""
+    defect = labels == 1
+    gt = masks.numpy()
+    threshold = float(np.percentile(val_scores, cfg.val_threshold_percentile))
+    pred = scores > threshold
+    return {
+        "image_auroc": float(roc_auc_score(labels, scores)),
+        "pixel_auroc": float(roc_auc_score(gt.ravel(), maps.numpy().ravel())),
+        "iou_top_percent_defects": float(np.mean([
+            top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect])
+        ])),
+        "val_threshold": threshold,
+        "defect_recall_at_val_threshold": float(pred[defect].mean()),
+        "good_false_positive_rate_at_val_threshold": float(pred[~defect].mean()),
+    }
+
+
 def evaluate(test: LevelMaps, val: LevelMaps, stats: LevelStats, labels: np.ndarray, masks: torch.Tensor,
              cfg: Config, saliency: torch.Tensor | None = None) -> dict:
     """Headline metrics for cfg.score_method, plus image/pixel AUROC of every method as ablations."""
@@ -93,19 +113,7 @@ def evaluate(test: LevelMaps, val: LevelMaps, stats: LevelStats, labels: np.ndar
     maps = maps_for(test, cfg.score_method, stats, cfg)
     scores = scores_for(maps, cfg.score_method, cfg).numpy()
     val_scores = scores_for(maps_for(val, cfg.score_method, stats, cfg), cfg.score_method, cfg).numpy()
-    threshold = float(np.percentile(val_scores, cfg.val_threshold_percentile))
-    pred = scores > threshold
-
-    metrics = {
-        "image_auroc": float(roc_auc_score(labels, scores)),
-        "pixel_auroc": float(roc_auc_score(gt_flat, maps.numpy().ravel())),
-        "iou_top_percent_defects": float(np.mean([
-            top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect])
-        ])),
-        "val_threshold": threshold,
-        "defect_recall_at_val_threshold": float(pred[defect].mean()),
-        "good_false_positive_rate_at_val_threshold": float(pred[~defect].mean()),
-    }
+    metrics = headline_metrics(maps, scores, val_scores, labels, masks, cfg)
     for method in SCORE_METHODS:
         m_maps = maps if method == cfg.score_method else maps_for(test, method, stats, cfg)
         metrics[f"image_auroc_{method}"] = float(roc_auc_score(labels, scores_for(m_maps, method, cfg).numpy()))

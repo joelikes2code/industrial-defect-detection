@@ -6,8 +6,9 @@ from PIL import Image
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import compute_level_maps, evaluate, level_stats
+from defect_detection.evaluate import compute_level_maps, evaluate, headline_metrics, level_stats
 from defect_detection.model import FeatureReconstructor, FrozenResNet18Features
+from defect_detection.patchcore import PatchCore, greedy_coreset
 from defect_detection.scoring import (SCORE_METHODS, LevelStats, anomaly_map, gaussian_smooth, image_scores,
                                       method_map, normalize_per_image, standardized_map, top_percent_iou)
 from defect_detection.train import extract_features, split_indices, train_decoders
@@ -181,3 +182,40 @@ def test_early_stopping_needs_a_real_improvement(mvtec_root):
     result = train_decoders(feats.subset(tr), feats.subset(va), cfg, seed=0, device=device)
     assert len(result.val_loss) < cfg.epochs
     assert result.best_val_loss == min(result.val_loss)
+
+
+def test_greedy_coreset_covers_every_cluster():
+    """k-center must take one point from each of three far-apart clusters before any second point."""
+    torch.manual_seed(0)
+    centers = torch.tensor([[0.0, 0.0], [100.0, 0.0], [0.0, 100.0]])
+    x = torch.cat([c + torch.randn(50, 2) for c in centers])
+    picks = greedy_coreset(x, 3, seed=0, proj_dim=128)  # proj_dim > C: no projection
+    assert len(set(picks.tolist())) == 3
+    assert {int(p) // 50 for p in picks} == {0, 1, 2}
+
+
+def test_patchcore_full_bank_scores_training_images_zero(mvtec_root):
+    enc = FrozenResNet18Features(pretrained=False)
+    feats = extract_features(enc, MVTecCategory(mvtec_root, "widget", "train", SIZE), torch.device("cpu"))
+    pc = PatchCore(coreset_ratio=1.0, seed=0, device=torch.device("cpu")).fit(feats)
+    # Every training patch is in the bank, so its distance is 0 up to float error: torch.cdist uses
+    # ||a||^2 + ||b||^2 - 2ab, and the sqrt turns ~1e-6 of cancellation into ~1e-3.
+    typical = torch.cdist(pc.bank[:200], pc.bank[200:400]).median()
+    assert pc.patch_scores(feats).max() < 1e-2 * typical
+
+
+def test_patchcore_end_to_end_separates_defects(mvtec_root):
+    cfg = Config(img_size=SIZE)
+    device = torch.device("cpu")
+    enc = FrozenResNet18Features(pretrained=False)
+    train = MVTecCategory(mvtec_root, "widget", "train", SIZE)
+    test = MVTecCategory(mvtec_root, "widget", "test", SIZE)
+    feats, test_feats = extract_features(enc, train, device), extract_features(enc, test, device)
+    tr, va = split_indices(len(feats), 0.34, seed=0)
+    pc = PatchCore(0.1, seed=0, device=device).fit(feats.subset(tr))
+    maps, scores = PatchCore.maps_and_scores(pc.patch_scores(test_feats), SIZE, cfg.smooth_sigma)
+    _, val_scores = PatchCore.maps_and_scores(pc.patch_scores(feats.subset(va)), SIZE, cfg.smooth_sigma)
+    masks = torch.stack([test[i][2] for i in range(len(test))])
+    metrics = headline_metrics(maps, scores.numpy(), val_scores.numpy(), test.labels, masks, cfg)
+    assert maps.shape == (len(test), SIZE, SIZE)
+    assert metrics["image_auroc"] == pytest.approx(1.0)

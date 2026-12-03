@@ -1,4 +1,4 @@
-"""Kaggle GPU job: run the full MVTec AD benchmark at 128 px and 256 px.
+"""Kaggle GPU job: run the full MVTec AD benchmark for the (method, img_size) pairs in JOBS.
 
 Attached inputs (see kernel-metadata.json): the MVTec AD dataset and this repo's code, uploaded as a
 private Kaggle dataset. Results land in /kaggle/working/results, downloadable with
@@ -44,11 +44,15 @@ if torch.cuda.is_available():
 else:
     print("WARNING: no GPU attached; running on CPU")
 
-for img_size in (128, 256):
+# (method, img_size) pairs to run; edit before `kaggle kernels push`. Results land in results/<img_size>px/
+# for the reconstruction model and in results/<method>_<img_size>px/ otherwise.
+JOBS = [("patchcore", 128), ("patchcore", 256)]
+
+for method, img_size in JOBS:
     t0 = time.time()
     subprocess.run([sys.executable, "-m", "defect_detection.benchmark", "--data-root", str(data_root),
-                    "--img-size", str(img_size), "--seeds", "0", "1", "2", "3", "4",
+                    "--method", method, "--img-size", str(img_size), "--seeds", "0", "1", "2", "3", "4",
                     "--out", str(WORK / "results")], cwd=WORK, check=True)
-    print(f"== {img_size}px done in {(time.time() - t0) / 60:.1f} min ==")
+    print(f"== {method} {img_size}px done in {(time.time() - t0) / 60:.1f} min ==")
 
 shutil.rmtree(WORK / "defect_detection")  # keep the downloadable output to results only

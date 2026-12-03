@@ -15,7 +15,7 @@ import torch
 
 from defect_detection.config import Config
 from defect_detection.model import FrozenResNet18Features
-from defect_detection.run import run_category
+from defect_detection.run import METHODS, run_category
 from defect_detection.scoring import SCORE_METHODS
 
 TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
@@ -48,8 +48,13 @@ def _table(summaries: dict[str, dict], metrics: list[tuple[str, str]]) -> list[s
 
 
 def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int,
-                   score_method: str = Config.score_method) -> str:
-    lines = [f"MVTec AD, {img_size}×{img_size}, mean ± std over seeds {seeds}. Score method: `{score_method}`.", ""]
+                   method: str = "reconstruction") -> str:
+    if method == "patchcore":
+        head = f"PatchCore baseline (same ResNet18 layer2+layer3 features), MVTec AD, {img_size}×{img_size}"
+        lines = [f"{head}, mean ± std over seeds {seeds}.", ""]
+        return "\n".join(lines + _table(summaries, [m for m in TABLE_METRICS if "saliency" not in m[0]])) + "\n"
+    lines = [f"MVTec AD, {img_size}×{img_size}, mean ± std over seeds {seeds}. "
+             f"Score method: `{Config.score_method}`.", ""]
     lines += _table(summaries, TABLE_METRICS)
     lines += ["", "Scoring ablation (same trained decoders, AUROC of each score method):", ""]
     lines += _table(summaries, ABLATION_METRICS)
@@ -62,26 +67,29 @@ def main() -> None:
     p.add_argument("--img-size", type=int, default=Config.img_size)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     p.add_argument("--categories", nargs="+", default=CATEGORIES)
+    p.add_argument("--method", choices=METHODS, default="reconstruction")
     p.add_argument("--out", default="results")
     a = p.parse_args()
 
-    out_root = Path(a.out) / f"{a.img_size}px"
+    # results/128px/ for the reconstruction model (the paths the README links), results/patchcore_128px/ etc.
+    out_root = Path(a.out) / (f"{a.img_size}px" if a.method == "reconstruction" else f"{a.method}_{a.img_size}px")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     encoder = FrozenResNet18Features(pretrained=True).to(device)
     summaries, timings = {}, {}
     for cat in a.categories:
         t0 = time.time()
         cfg = Config(data_root=a.data_root, category=cat, img_size=a.img_size)
-        summaries[cat] = run_category(cfg, a.seeds, out_root / cat, encoder=encoder)
+        summaries[cat] = run_category(cfg, a.seeds, out_root / cat, encoder=encoder, method=a.method)
         timings[cat] = round(time.time() - t0, 1)
         # Rewrite the summary after every category, so a run cut short still leaves usable results.
         out_root.mkdir(parents=True, exist_ok=True)
         (out_root / "summary.json").write_text(json.dumps(
-            {"img_size": a.img_size, "seeds": a.seeds, "device": str(device), "seconds_per_category": timings,
-             "summary": summaries}, indent=2))
-        (out_root / "summary.md").write_text(markdown_table(summaries, a.seeds, a.img_size), encoding="utf-8")
+            {"method": a.method, "img_size": a.img_size, "seeds": a.seeds, "device": str(device),
+             "seconds_per_category": timings, "summary": summaries}, indent=2))
+        (out_root / "summary.md").write_text(markdown_table(summaries, a.seeds, a.img_size, a.method),
+                                             encoding="utf-8")
 
-    print("\n" + markdown_table(summaries, a.seeds, a.img_size))
+    print("\n" + markdown_table(summaries, a.seeds, a.img_size, a.method))
     print(f"total {sum(timings.values()) / 60:.1f} min -> {out_root}")
 
 

@@ -42,6 +42,10 @@ class Config:
     # Localization IoU: per defective test image, binarize its top x% pixels and compare to the mask.
     iou_top_percent: float = 5.0
 
+    # PatchCore baseline: share of training patches kept in the memory bank (greedy k-center coreset).
+    # The paper reports 1-25%; 10% is the common default.
+    patchcore_coreset_ratio: float = 0.1
+
     @property
     def smooth_sigma(self) -> float:
         return self.smooth_sigma_at_256 * self.img_size / 256
