@@ -14,9 +14,9 @@ import torch
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import compute_maps, evaluate, saliency_maps
+from defect_detection.evaluate import (compute_level_maps, evaluate, level_stats, maps_for, saliency_maps,
+                                       scores_for)
 from defect_detection.model import FrozenResNet18Features
-from defect_detection.scoring import image_scores
 from defect_detection.train import extract_features, split_indices, train_decoders
 from defect_detection.visualize import plot_examples, plot_roc
 
@@ -71,16 +71,20 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
         t0 = time.time()
         tr_idx, va_idx = split_indices(len(train_feats), cfg.val_split, seed)
         result = train_decoders(train_feats.subset(tr_idx), train_feats.subset(va_idx), cfg, seed, device)
-        maps = compute_maps(result.model, test_feats, cfg, device)
-        val_maps = compute_maps(result.model, train_feats.subset(va_idx), cfg, device)
-        sal = saliency_maps(encoder, result.model, test_set, cfg, device)
-        per_seed[seed] = evaluate(maps, labels, masks, val_maps, cfg, saliency=sal)
-        scores_by_seed[seed] = image_scores(maps, cfg.k_percent).numpy()
-        training[seed] = {"best_epoch": result.best_epoch, "best_val_loss": result.best_val_loss,
+        stats = level_stats(result.model, train_feats.subset(tr_idx), cfg, device)
+        test_lm = compute_level_maps(result.model, test_feats, cfg, device)
+        val_lm = compute_level_maps(result.model, train_feats.subset(va_idx), cfg, device)
+        sal = saliency_maps(encoder, result.model, test_set, stats, cfg, device)
+        per_seed[seed] = evaluate(test_lm, val_lm, stats, labels, masks, cfg, saliency=sal)
+        maps = maps_for(test_lm, cfg.score_method, stats, cfg)
+        scores_by_seed[seed] = scores_for(maps, cfg.score_method, cfg).numpy()
+        training[seed] = {"best_epoch": result.best_epoch, "epochs_run": len(result.val_loss),
+                          "best_val_loss": result.best_val_loss, "level_stats": asdict(stats),
                           "train_loss": result.train_loss, "val_loss": result.val_loss}
         m = per_seed[seed]
         print(f"seed {seed}: image AUROC {m['image_auroc']:.4f} | pixel AUROC {m['pixel_auroc']:.4f} | "
-              f"IoU {m['iou_top_percent_defects']:.3f} | best epoch {result.best_epoch} | {time.time() - t0:.1f}s")
+              f"IoU {m['iou_top_percent_defects']:.3f} | best epoch {result.best_epoch}/{len(result.val_loss)} | "
+              f"{time.time() - t0:.1f}s")
 
         if seed == seeds[0]:
             # Figures from the first seed: 4 defective images (one per type where possible) + 2 good.

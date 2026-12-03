@@ -7,20 +7,33 @@ class Config:
     category: str = "bottle"  # any MVTec AD category folder name
 
     img_size: int = 128
-    epochs: int = 20
+    # An upper bound: early stopping on validation loss decides. With a cap of 20 every run ended at the
+    # cap, partly because the cosine schedule drives the LR to zero exactly at the last epoch.
+    epochs: int = 100
     batch_size: int = 16
     lr: float = 1e-3
     val_split: float = 0.2  # share of the (all-good) train set held out for early stopping + thresholds
     early_stop_patience: int = 6
+    # Patience resets only on a relative val-loss improvement larger than this. Otherwise the vanishing
+    # improvements of a decaying LR keep every run going to the cap. The best weights are still kept.
+    early_stop_min_delta: float = 1e-3
 
-    # Weights of the layer2 / layer3 reconstruction-error maps. layer3 (deeper, more semantic) catches
-    # structural defects; layer2 adds finer texture detail. 0.2/0.8 is the original notebook's choice.
+    # Image score / anomaly map method, one of scoring.SCORE_METHODS. "std_smoothmax" was fixed as the
+    # default BEFORE its full-benchmark results were seen (literature practice, no test-set selection);
+    # all four methods are always reported, the others as ablations.
+    score_method: str = "std_smoothmax"
+
+    # Layer2 / layer3 weights for the "raw_*" methods. layer3 (deeper, more semantic) catches structural
+    # defects; layer2 adds finer texture detail. 0.2/0.8 is the original notebook's choice, made on bottle.
     alpha: float = 0.2
     beta: float = 0.8
 
-    # Image score = mean of the top k% of pixels of the RAW anomaly map, so a small defect is not
-    # diluted by a large normal area. 0.5% of a 128x128 map is ~82 pixels.
+    # "*_topk" image score = mean of the top k% of pixels, so a small defect is not diluted by a large
+    # normal area. 0.5% of a 128x128 map is ~82 pixels.
     k_percent: float = 0.5
+
+    # "*_smoothmax": Gaussian sigma in pixels at 256 px input (PatchCore's value), scaled with img_size.
+    smooth_sigma_at_256: float = 4.0
 
     # Image-level decision threshold: this percentile of the anomaly scores of the held-out GOOD
     # validation images. Chosen without ever looking at test labels.
@@ -28,3 +41,7 @@ class Config:
 
     # Localization IoU: per defective test image, binarize its top x% pixels and compare to the mask.
     iou_top_percent: float = 5.0
+
+    @property
+    def smooth_sigma(self) -> float:
+        return self.smooth_sigma_at_256 * self.img_size / 256

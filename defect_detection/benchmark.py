@@ -16,6 +16,7 @@ import torch
 from defect_detection.config import Config
 from defect_detection.model import FrozenResNet18Features
 from defect_detection.run import run_category
+from defect_detection.scoring import SCORE_METHODS
 
 TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
 OBJECTS = ["bottle", "cable", "capsule", "hazelnut", "metal_nut", "pill", "screw", "toothbrush", "transistor",
@@ -25,24 +26,33 @@ TABLE_METRICS = [("image_auroc", "Image AUROC"), ("pixel_auroc", "Pixel AUROC"),
                  ("iou_top_percent_defects", "IoU (top 5%)"), ("saliency_pixel_auroc", "Saliency pixel AUROC"),
                  ("defect_recall_at_val_threshold", "Recall @ val thr"),
                  ("good_false_positive_rate_at_val_threshold", "FPR @ val thr")]
+ABLATION_METRICS = [(f"{kind}_auroc_{m}", f"{kind.capitalize()} {m}") for kind in ("image", "pixel")
+                    for m in SCORE_METHODS]
 
 
-def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int) -> str:
+def _table(summaries: dict[str, dict], metrics: list[tuple[str, str]]) -> list[str]:
     def cell(s, k):
         return f"{s[k]['mean']:.3f} ± {s[k]['std']:.3f}"
 
-    lines = [f"MVTec AD, {img_size}×{img_size}, mean ± std over seeds {seeds}.", "",
-             "| Category | " + " | ".join(name for _, name in TABLE_METRICS) + " |",
-             "|---|" + "---|" * len(TABLE_METRICS)]
+    lines = ["| Category | " + " | ".join(name for _, name in metrics) + " |", "|---|" + "---|" * len(metrics)]
     for group, cats in (("Textures", TEXTURES), ("Objects", OBJECTS)):
         present = [c for c in cats if c in summaries]
         if not present:
             continue
-        lines.append(f"| *{group}* |" + " |" * len(TABLE_METRICS))
-        lines += [f"| {c} | " + " | ".join(cell(summaries[c], k) for k, _ in TABLE_METRICS) + " |" for c in present]
+        lines.append(f"| *{group}* |" + " |" * len(metrics))
+        lines += [f"| {c} | " + " | ".join(cell(summaries[c], k) for k, _ in metrics) + " |" for c in present]
     # Mean over categories of the per-category means (the standard MVTec headline number).
     lines.append("| **Mean** | " + " | ".join(
-        f"**{sum(s[k]['mean'] for s in summaries.values()) / len(summaries):.3f}**" for k, _ in TABLE_METRICS) + " |")
+        f"**{sum(s[k]['mean'] for s in summaries.values()) / len(summaries):.3f}**" for k, _ in metrics) + " |")
+    return lines
+
+
+def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int,
+                   score_method: str = Config.score_method) -> str:
+    lines = [f"MVTec AD, {img_size}×{img_size}, mean ± std over seeds {seeds}. Score method: `{score_method}`.", ""]
+    lines += _table(summaries, TABLE_METRICS)
+    lines += ["", "Scoring ablation (same trained decoders, AUROC of each score method):", ""]
+    lines += _table(summaries, ABLATION_METRICS)
     return "\n".join(lines) + "\n"
 
 

@@ -67,7 +67,7 @@ def train_decoders(train: Features, val: Features, cfg: Config, seed: int, devic
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
     shuffle = torch.Generator().manual_seed(seed)
     result = TrainResult(model=model)
-    best_state, stale = None, 0
+    best_state, stale, patience_ref = None, 0, float("inf")
     val_dev = Features(val.f2.to(device), val.f3.to(device))
 
     for epoch in range(1, cfg.epochs + 1):
@@ -89,9 +89,11 @@ def train_decoders(train: Features, val: Features, cfg: Config, seed: int, devic
         result.train_loss.append(total / n_batches)
         result.val_loss.append(val_loss)
 
-        if val_loss < result.best_val_loss:
-            result.best_val_loss, result.best_epoch, stale = val_loss, epoch, 0
+        if val_loss < result.best_val_loss:  # always keep the best weights, however small the gain
+            result.best_val_loss, result.best_epoch = val_loss, epoch
             best_state = copy.deepcopy(model.state_dict())
+        if val_loss < patience_ref * (1 - cfg.early_stop_min_delta):  # only a real gain resets patience
+            patience_ref, stale = val_loss, 0
         else:
             stale += 1
             if stale >= cfg.early_stop_patience:

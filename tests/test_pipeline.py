@@ -6,9 +6,10 @@ from PIL import Image
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import compute_maps, evaluate
+from defect_detection.evaluate import compute_level_maps, evaluate, level_stats
 from defect_detection.model import FeatureReconstructor, FrozenResNet18Features
-from defect_detection.scoring import anomaly_map, image_scores, normalize_per_image, top_percent_iou
+from defect_detection.scoring import (SCORE_METHODS, LevelStats, anomaly_map, gaussian_smooth, image_scores,
+                                      method_map, normalize_per_image, standardized_map, top_percent_iou)
 from defect_detection.train import extract_features, split_indices, train_decoders
 
 SIZE = 64
@@ -129,6 +130,54 @@ def test_end_to_end_on_synthetic_data_separates_defects(mvtec_root):
     assert isinstance(result.model, FeatureReconstructor) and 1 <= result.best_epoch <= cfg.epochs
 
     masks = torch.stack([test[i][2] for i in range(len(test))])
-    metrics = evaluate(compute_maps(result.model, test_feats, cfg, device), test.labels, masks,
-                       compute_maps(result.model, feats.subset(va), cfg, device), cfg)
-    assert metrics["image_auroc"] == pytest.approx(1.0)
+    stats = level_stats(result.model, feats.subset(tr), cfg, device)
+    metrics = evaluate(compute_level_maps(result.model, test_feats, cfg, device),
+                       compute_level_maps(result.model, feats.subset(va), cfg, device), stats, test.labels, masks, cfg)
+    for method in SCORE_METHODS:
+        assert metrics[f"image_auroc_{method}"] == pytest.approx(1.0), method
+    assert metrics["image_auroc"] == metrics[f"image_auroc_{cfg.score_method}"]
+
+
+def test_gaussian_smooth_keeps_constants_and_spreads_spikes():
+    flat = torch.full((1, 32, 32), 3.0)
+    assert torch.allclose(gaussian_smooth(flat, sigma=2.0), flat)
+    spike = torch.zeros(1, 32, 32)
+    spike[0, 16, 16] = 1.0
+    smooth = gaussian_smooth(spike, sigma=2.0)
+    assert smooth.shape == spike.shape and smooth.max() < 0.1
+    assert smooth.sum().item() == pytest.approx(1.0, abs=1e-4)  # mass is kept away from the borders
+    assert smooth.argmax().item() == spike.argmax().item()
+
+
+def test_smoothmax_ignores_an_isolated_hot_pixel_more_than_a_hot_region():
+    """The point of smoothing: one noisy pixel should outscore a real (spatially coherent) defect less."""
+    noise, region = torch.zeros(1, 32, 32), torch.zeros(1, 32, 32)
+    noise[0, 10, 10] = 1.0
+    region[0, 8:14, 8:14] = 0.5
+    assert noise.amax() > region.amax()
+    assert gaussian_smooth(noise, 2.0).amax() < gaussian_smooth(region, 2.0).amax()
+
+
+def test_standardized_map_removes_level_scale():
+    """Scaling one level's errors by 100x must not change the standardized map."""
+    e2, e3 = torch.rand(2, 8, 8), torch.rand(2, 8, 8)
+    stats = LevelStats(e2.mean().item(), e2.std().item(), e3.mean().item(), e3.std().item())
+    big = LevelStats(stats.mean2, stats.std2, 100 * stats.mean3, 100 * stats.std3)
+    assert torch.allclose(standardized_map(e2, e3, stats), standardized_map(e2, 100 * e3, big), atol=1e-5)
+
+
+def test_method_map_rejects_unknown_method():
+    with pytest.raises(ValueError, match="unknown score method"):
+        method_map(torch.rand(1, 8, 8), torch.rand(1, 8, 8), "max", LevelStats(0, 1, 0, 1), 0.2, 0.8, 1.0)
+
+
+def test_early_stopping_needs_a_real_improvement(mvtec_root):
+    """A large min_delta must stop training well before the epoch cap, yet keep the best weights."""
+    cfg = Config(img_size=SIZE, epochs=60, batch_size=4, early_stop_patience=2, early_stop_min_delta=0.5)
+    device = torch.device("cpu")
+    enc = FrozenResNet18Features(pretrained=False)
+    feats = extract_features(enc, MVTecCategory(mvtec_root, "widget", "train", SIZE), device)
+    tr, va = split_indices(len(feats), 0.34, seed=0)
+    result = train_decoders(feats.subset(tr), feats.subset(va), cfg, seed=0, device=device)
+    assert len(result.val_loss) < cfg.epochs
+    assert result.best_val_loss == min(result.val_loss)
