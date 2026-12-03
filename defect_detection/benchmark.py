@@ -83,6 +83,8 @@ def main() -> None:
     p.add_argument("--categories", nargs="+", default=CATEGORIES)
     p.add_argument("--method", choices=METHODS, default="reconstruction")
     p.add_argument("--out", default="results")
+    p.add_argument("--resume", action="store_true",
+                   help="keep categories already in this run's summary.json (same seeds) and skip them")
     a = p.parse_args()
 
     # results/128px/ for the reconstruction model (the paths the README links), results/patchcore_128px/ etc.
@@ -90,7 +92,16 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     encoder = FrozenResNet18Features(pretrained=True).to(device)
     summaries, timings = {}, {}
+    if a.resume and (out_root / "summary.json").exists():
+        prev = json.loads((out_root / "summary.json").read_text())
+        if prev.get("seeds") != a.seeds or prev.get("method") != a.method:
+            raise SystemExit(f"--resume: {out_root}/summary.json was made with method={prev.get('method')}, "
+                             f"seeds={prev.get('seeds')}; not mixing it with this run. Use another --out.")
+        summaries, timings = prev["summary"], prev["seconds_per_category"]
+        print(f"resuming: {sorted(summaries)} already done")
     for cat in a.categories:
+        if cat in summaries:
+            continue
         t0 = time.time()
         cfg = Config(data_root=a.data_root, category=cat, img_size=a.img_size)
         summaries[cat] = run_category(cfg, a.seeds, out_root / cat, encoder=encoder, method=a.method)

@@ -46,7 +46,7 @@ else:
 
 # (method, img_size) pairs to run; edit before `kaggle kernels push`. Results land in results/<img_size>px/
 # for the reconstruction model and in results/<method>_<img_size>px/ otherwise.
-JOBS = [("patchcore", 128), ("patchcore", 256)]
+JOBS = [("reconstruction", 128), ("patchcore", 128), ("reconstruction", 256), ("patchcore", 256)]
 
 for method, img_size in JOBS:
     t0 = time.time()
