@@ -3,6 +3,7 @@ torch>=2.4
 torchvision>=0.19
 numpy>=1.26
 scikit-learn>=1.5
+scipy>=1.11  # connected components for AUPRO (already a scikit-learn dependency)
 matplotlib>=3.8
 pillow>=10.0
 

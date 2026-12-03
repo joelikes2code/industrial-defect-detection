@@ -22,8 +22,9 @@ TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
 OBJECTS = ["bottle", "cable", "capsule", "hazelnut", "metal_nut", "pill", "screw", "toothbrush", "transistor",
            "zipper"]
 CATEGORIES = TEXTURES + OBJECTS
-TABLE_METRICS = [("image_auroc", "Image AUROC"), ("pixel_auroc", "Pixel AUROC"),
+TABLE_METRICS = [("image_auroc", "Image AUROC"), ("pixel_auroc", "Pixel AUROC"), ("aupro_30", "AUPRO@0.3"),
                  ("iou_top_percent_defects", "IoU (top 5%)"), ("saliency_pixel_auroc", "Saliency pixel AUROC"),
+                 ("saliency_aupro_30", "Saliency AUPRO@0.3"),
                  ("defect_recall_at_val_threshold", "Recall @ val thr"),
                  ("good_false_positive_rate_at_val_threshold", "FPR @ val thr")]
 ABLATION_METRICS = [(f"{kind}_auroc_{m}", f"{kind.capitalize()} {m}") for kind in ("image", "pixel")

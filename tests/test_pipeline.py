@@ -6,7 +6,7 @@ from PIL import Image
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import compute_level_maps, evaluate, headline_metrics, level_stats
+from defect_detection.evaluate import aupro, compute_level_maps, evaluate, headline_metrics, level_stats
 from defect_detection.model import FeatureReconstructor, FrozenResNet18Features
 from defect_detection.patchcore import PatchCore, greedy_coreset
 from defect_detection.scoring import (SCORE_METHODS, LevelStats, anomaly_map, gaussian_smooth, image_scores,
@@ -219,3 +219,30 @@ def test_patchcore_end_to_end_separates_defects(mvtec_root):
     metrics = headline_metrics(maps, scores.numpy(), val_scores.numpy(), test.labels, masks, cfg)
     assert maps.shape == (len(test), SIZE, SIZE)
     assert metrics["image_auroc"] == pytest.approx(1.0)
+
+
+def _two_region_masks():
+    """Two images: one with a 4-pixel defect, one with a 400-pixel defect."""
+    masks = np.zeros((2, 64, 64), dtype=np.uint8)
+    masks[0, 10:12, 10:12] = 1
+    masks[1, 20:40, 20:40] = 1
+    return masks
+
+
+def test_aupro_perfect_and_random_maps():
+    masks = _two_region_masks()
+    assert aupro(masks.astype(float), masks) == pytest.approx(1.0)
+    rng = np.random.default_rng(0)
+    big = np.zeros((40, 64, 64), dtype=np.uint8)
+    big[:, 5:25, 5:25] = 1
+    # A random map finds each region in proportion to the FPR: PRO(t) ~ FPR, area/0.3 ~ 0.15.
+    assert aupro(rng.random(big.shape), big) == pytest.approx(0.15, abs=0.01)
+
+
+def test_aupro_weights_regions_equally_whatever_their_size():
+    """Find only the TINY defect perfectly: pixel-level recall would be ~1%, but it is half the regions.
+    Everything else is random, so PRO(f) = 0.5 + 0.5 f and the normalized area is 0.575."""
+    masks = _two_region_masks()
+    maps = np.random.default_rng(0).random(masks.shape)
+    maps[0][masks[0] == 1] = 2.0
+    assert aupro(maps, masks) == pytest.approx(0.575, abs=0.02)

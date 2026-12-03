@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from scipy.ndimage import label as connected_components
 from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader
 
@@ -83,6 +84,47 @@ def saliency_maps(encoder: FrozenResNet18Features, model: FeatureReconstructor, 
     return torch.cat(out)
 
 
+def aupro(maps: np.ndarray, masks: np.ndarray, max_fpr: float = 0.3) -> float:
+    """Area under the per-region-overlap (PRO) curve up to `max_fpr`, normalized to [0, 1]: the MVTec AD
+    localization metric (Bergmann et al., IJCV 2021).
+
+    Pixel AUROC is dominated by large defects, since they hold most defective pixels. Here every connected
+    ground-truth region (8-connectivity, per image) counts equally: PRO(t) is the mean over regions of the
+    share of the region above threshold t, plotted against the false-positive rate on normal pixels.
+    The curve is exact: all pixels are sorted once instead of sampling thresholds. A random map scores
+    max_fpr / 2 (0.15 at max_fpr = 0.3), not 0.5 as for AUROC.
+    """
+    pro_w = np.zeros(maps.size)
+    n_regions = 0
+    offset = 0
+    for mask in masks:
+        labeled, n = connected_components(mask, structure=np.ones((3, 3)))
+        if n:
+            sizes = np.bincount(labeled.ravel())
+            region = labeled.ravel()
+            pro_w[offset:offset + region.size] = np.where(region > 0, 1.0 / sizes[region], 0.0)
+        n_regions += n
+        offset += mask.size
+    if n_regions == 0:
+        return float("nan")
+    pro_w /= n_regions
+    normal = masks.ravel() == 0
+    fpr_w = normal / normal.sum()
+
+    scores = maps.ravel()
+    order = np.argsort(-scores, kind="stable")
+    fpr, pro = np.cumsum(fpr_w[order]), np.cumsum(pro_w[order])
+    s = scores[order]
+    last_of_tie = np.r_[s[1:] != s[:-1], True]  # one curve point per distinct threshold
+    fpr, pro = np.r_[0.0, fpr[last_of_tie]], np.r_[0.0, pro[last_of_tie]]
+
+    i = np.searchsorted(fpr, max_fpr, side="right")  # fpr[i-1] <= max_fpr < fpr[i]
+    if i < len(fpr):
+        pro_cut = pro[i - 1] + (pro[i] - pro[i - 1]) * (max_fpr - fpr[i - 1]) / (fpr[i] - fpr[i - 1])
+        fpr, pro = np.r_[fpr[:i], max_fpr], np.r_[pro[:i], pro_cut]
+    return float(np.sum(np.diff(fpr) * (pro[1:] + pro[:-1]) / 2) / max_fpr)  # trapezoid rule
+
+
 def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndarray, labels: np.ndarray,
                      masks: torch.Tensor, cfg: Config) -> dict:
     """Image/pixel AUROC, localization IoU and validation-threshold metrics. Shared by every method, so the
@@ -94,6 +136,7 @@ def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndar
     return {
         "image_auroc": float(roc_auc_score(labels, scores)),
         "pixel_auroc": float(roc_auc_score(gt.ravel(), maps.numpy().ravel())),
+        "aupro_30": aupro(maps.numpy(), gt),
         "iou_top_percent_defects": float(np.mean([
             top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect])
         ])),
@@ -126,6 +169,7 @@ def evaluate(test: LevelMaps, val: LevelMaps, stats: LevelStats, labels: np.ndar
     if saliency is not None:
         sal = saliency.numpy()
         metrics["saliency_pixel_auroc"] = float(roc_auc_score(gt_flat, sal.ravel()))
+        metrics["saliency_aupro_30"] = aupro(sal, gt)
         metrics["saliency_iou_top_percent_defects"] = float(np.mean([
             top_percent_iou(s, g, cfg.iou_top_percent) for s, g in zip(sal[defect], gt[defect])
         ]))
