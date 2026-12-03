@@ -13,12 +13,14 @@ from defect_detection.data import MVTecCategory, denormalize  # noqa: E402
 from defect_detection.scoring import normalize_per_image  # noqa: E402
 
 
-def plot_examples(dataset: MVTecCategory, indices: list[int], maps: torch.Tensor, saliency: torch.Tensor,
-                  scores: np.ndarray, threshold: float, path: Path) -> None:
-    """One row per image: original | anomaly heatmap | gradient saliency | ground-truth mask."""
+def plot_examples(dataset: MVTecCategory, indices: list[int], maps: torch.Tensor, saliency: torch.Tensor | None,
+                  scores: np.ndarray, threshold: float, path: Path,
+                  map_title: str = "Feature-reconstruction error") -> None:
+    """One row per image: original | anomaly heatmap | gradient saliency (if given) | ground-truth mask."""
     heat = normalize_per_image(maps[indices]).numpy()  # display only
-    sal = normalize_per_image(saliency[indices]).numpy()
-    fig, axes = plt.subplots(len(indices), 4, figsize=(12, 3 * len(indices)), squeeze=False)
+    sal = normalize_per_image(saliency[indices]).numpy() if saliency is not None else None
+    cols = 4 if sal is not None else 3
+    fig, axes = plt.subplots(len(indices), cols, figsize=(3 * cols, 3 * len(indices)), squeeze=False)
     for row, idx in enumerate(indices):
         image, label, mask = dataset[idx]
         img = denormalize(image)
@@ -27,12 +29,13 @@ def plot_examples(dataset: MVTecCategory, indices: list[int], maps: torch.Tensor
         axes[row, 0].set_title(f"{dataset.samples[idx][1]} | score {scores[idx]:.3f} ({verdict})", fontsize=9)
         axes[row, 1].imshow(img)
         axes[row, 1].imshow(heat[row], cmap="jet", alpha=0.5)
-        axes[row, 1].set_title("Feature-reconstruction error", fontsize=9)
-        axes[row, 2].imshow(img)
-        axes[row, 2].imshow(sal[row], cmap="hot", alpha=0.5)
-        axes[row, 2].set_title("Gradient saliency", fontsize=9)
-        axes[row, 3].imshow(mask.numpy(), cmap="gray")
-        axes[row, 3].set_title("Ground-truth mask", fontsize=9)
+        axes[row, 1].set_title(map_title, fontsize=9)
+        if sal is not None:
+            axes[row, 2].imshow(img)
+            axes[row, 2].imshow(sal[row], cmap="hot", alpha=0.5)
+            axes[row, 2].set_title("Gradient saliency", fontsize=9)
+        axes[row, -1].imshow(mask.numpy(), cmap="gray")
+        axes[row, -1].set_title("Ground-truth mask", fontsize=9)
         for ax in axes[row]:
             ax.axis("off")
     fig.tight_layout()

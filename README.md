@@ -17,18 +17,25 @@ examples needed for training.
    the identity, which would reconstruct defects too.
 3. **Anomaly map.** The per-location reconstruction error, upsampled to the image and combined as
    `0.2 · layer2 + 0.8 · layer3`. Defects are what the decoders have never seen, so they reconstruct badly.
-4. **Image score.** The mean of the top 0.5% of the raw anomaly map, so a small defect is not averaged away by
-   the large normal area around it.
+4. **Image score.** Default `std_smoothmax`: each level's error is z-scored with training-image statistics, the
+   two are averaged, and the score is the maximum of the Gaussian-smoothed map. This default was fixed **before**
+   the full benchmark was run. Three alternatives (raw `0.2/0.8` weighting, mean of the top 0.5% of pixels) are
+   always reported as ablations, and a label-free selector picks among them using CutPaste-style synthetic
+   defects pasted onto good validation images (no test labels).
 5. **Explanations.** The anomaly map itself, plus a gradient saliency map (|∂score/∂pixel|) for comparison.
+6. **Baseline.** PatchCore (10% coreset memory bank, nearest-patch distance) on the **same** frozen
+   `layer2`+`layer3` features, so the comparison isolates the method rather than the backbone.
 
 Because the encoder is frozen and there is no augmentation, its features are computed once and only the
-decoders are trained. A 5-seed run takes about 3 minutes on a laptop CPU.
+decoders are trained. Training runs up to 100 epochs with early stopping on validation loss.
 
 ## Results: MVTec AD `bottle`
 
 Test set: 83 images (63 defective across 3 defect types, 20 good). Mean ± std over **5 seeds**
 (each seed changes decoder initialization, batch order and the train/validation split of the good images).
-128×128 input, CPU.
+128×128 input, CPU. *This is the first, earlier configuration (20 epochs, raw top-k score); it is kept because
+it documents the notebook fixes below. With the current configuration `bottle` reaches 0.978 image AUROC at
+128 px (see the full benchmark).*
 
 | Metric | Value |
 |---|---|
@@ -52,8 +59,74 @@ No threshold is fitted on test labels. Full numbers per seed, plus training curv
 - **Ranking is strong, but the hard accept/reject decision is the weak point.** With only 41 good validation
   images, the 95th-percentile threshold varies a lot from seed to seed, and recall swings with it (0.71 ± 0.16).
   Small defects (`broken_small`) are the ones that slip under it, as in the figure above.
-- **Context:** state-of-the-art methods such as PatchCore reach about 1.00 image AUROC on `bottle` at higher
-  resolution. This project is a compact, explainable baseline, not a state-of-the-art claim.
+- **Context:** the PatchCore baseline on the same features reaches 0.998 on `bottle` at 128 px and 1.000 at 256 px.
+
+## Results: all 15 MVTec AD categories
+
+One model per category (the standard protocol), no per-category tuning, **5 seeds**, Colab Tesla T4.
+Each cell is the mean over the 15 per-category means (each of those a mean over 5 seeds).
+
+| Method | Input | Image AUROC | Pixel AUROC | AUPRO@0.3 | IoU (top 5%) | Recall @ val thr | FPR @ val thr | Time |
+|---|---|---|---|---|---|---|---|---|
+| Reconstruction (this project) | 128×128 | 0.879 | 0.935 | 0.777 | 0.209 | 0.656 | 0.110 | 32 min |
+| Reconstruction (this project) | 256×256 | 0.852 | 0.944 | 0.857 | 0.219 | 0.603 | 0.090 | 68 min |
+| PatchCore baseline, same features | 128×128 | 0.940 | 0.956 | 0.803 | 0.232 | 0.827 | 0.132 | 13 min |
+| PatchCore baseline, same features | 256×256 | **0.977** | **0.978** | **0.927** | **0.267** | **0.929** | 0.137 | 75 min |
+
+Image AUROC per category:
+
+| Category | Recon 128 | PatchCore 128 | Recon 256 | PatchCore 256 |
+|---|---|---|---|---|
+| carpet | 0.848 | 0.940 | 0.893 | 0.983 |
+| grid | 0.644 | 0.731 | 0.672 | 0.971 |
+| leather | 1.000 | 1.000 | 0.996 | 1.000 |
+| tile | 0.981 | 0.999 | 0.886 | 0.994 |
+| wood | 0.960 | 0.969 | 0.974 | 0.991 |
+| bottle | 0.978 | 0.998 | 0.990 | 1.000 |
+| cable | 0.910 | 0.991 | 0.789 | 0.983 |
+| capsule | 0.739 | 0.901 | 0.712 | 0.976 |
+| hazelnut | 0.978 | 0.991 | 0.974 | 1.000 |
+| metal_nut | 0.926 | 0.976 | 0.927 | 0.998 |
+| pill | 0.792 | 0.834 | 0.834 | 0.936 |
+| screw | 0.689 | 0.843 | 0.625 | 0.944 |
+| toothbrush | 0.951 | 0.980 | 0.893 | 0.936 |
+| transistor | 0.928 | 0.991 | 0.780 | 0.986 |
+| zipper | 0.855 | 0.950 | 0.829 | 0.957 |
+| **Mean** | **0.879** | **0.940** | **0.852** | **0.977** |
+
+Full tables with ± std over seeds, bootstrap 95% CIs, the scoring ablation and the label-free selection:
+[`results/128px/summary.md`](results/128px/summary.md), [`results/256px/summary.md`](results/256px/summary.md),
+[`results/patchcore_128px/summary.md`](results/patchcore_128px/summary.md),
+[`results/patchcore_256px/summary.md`](results/patchcore_256px/summary.md). Each category folder holds per-seed
+metrics, training curves, ROC curves and the per-image test scores.
+
+**How to read these numbers:**
+- **PatchCore wins, clearly.** On the same frozen features, PatchCore at 256 px beats the reconstruction model by
+  0.12 image AUROC and is at least as good on every category. The reconstruction model is a well-instrumented
+  learning baseline, not a competitive method. A plausible reason, **not tested here**: PatchCore compares each
+  test patch directly with stored normal patches, while the decoders must learn to reconstruct normal features and
+  partly generalize to reconstructing defects as well.
+- **Seed spread is small; test-set sampling is not.** Seed-to-seed std of image AUROC is at most 0.03, but the
+  bootstrap 95% CI of one category's reconstruction image AUROC has a median half-width of 0.05 (128 px) to 0.07
+  (256 px), up to 0.13 on grid, so per-category differences below about 0.05 should not be over-read.
+- **Localization is stronger than detection for reconstruction.** Screw and capsule reach pixel AUROC 0.94–0.98
+  but image AUROC 0.62–0.74: the map finds the defects, but the image score cannot separate them from scattered
+  high spots on good images.
+- **256 px improves localization but not detection** for reconstruction: AUPRO rises from 0.777 to 0.857, yet image
+  AUROC falls from 0.879 to 0.852, driven by tile, cable, transistor and toothbrush. PatchCore improves on both.
+- **The pre-registered score is not the best one at 256 px.** Top-k beats `std_smoothmax` (0.866 vs. 0.852). The
+  headline stays the pre-registered default. The label-free CutPaste selector, which never sees test labels,
+  recovers most of the gap (0.865); at 128 px all four scores are within 0.002, so the choice matters little there.
+- **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.935 vs. 0.778 at 128 px).
+- **Convergence is borderline.** Best validation loss came at epoch 92–100 (median 97–98) of the 100-epoch cap at
+  both sizes; a third of runs reached the cap and the rest stopped only shortly before it, improving by less than
+  0.1% per 6 epochs. More epochs would probably help a little, not change the ranking against PatchCore.
+- **The validation threshold is the weak operating point.** It rests on 12–78 good validation images per category (leather at 128 px still
+  flags 57% of good test images despite AUROC 1.00), and recall
+  at that threshold (0.60–0.66 for reconstruction) is far below what the AUROC suggests.
+
+An earlier Kaggle run with a 20-epoch cap and the raw top-k score reached 0.809 (128 px) and 0.766 (256 px). Raising
+the cap with early stopping and the scoring changes account for the difference.
 
 ## What changed from the original Colab notebook
 
@@ -100,10 +173,20 @@ data/mvtec_anomaly_detection/bottle/{train/good, test/<defect types + good>, gro
 **Run:**
 ```bash
 python -m defect_detection.run --category bottle --seeds 0 1 2 3 4   # writes results/bottle/
-pytest tests                                                         # 11 tests, no dataset or download needed
+pytest tests                                                         # 26 tests, no dataset or download needed
 ```
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
+
+**Full benchmark** (all 15 categories, 5 seeds; on a T4 GPU about 30 min at 128 px and 70 min at 256 px for
+reconstruction, 13 and 75 min for PatchCore; much longer on CPU):
+```bash
+python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4                    # results/128px/
+python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method patchcore # results/patchcore_128px/
+```
+`--resume` skips categories already in the run's `summary.json`. The committed results were produced with
+[`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb), which copies MVTec AD from Google Drive to
+the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job.
 
 Or open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge above. It clones
 this repo and reads the dataset from your Google Drive.
@@ -115,22 +198,26 @@ defect_detection/
   config.py     all hyperparameters, with the reasoning behind each
   data.py       MVTec loader: labels and masks from folder names
   model.py      frozen ResNet18 features + bottleneck decoders
-  scoring.py    anomaly map, raw top-k image score, IoU
+  scoring.py    anomaly maps and the four image-score methods
   train.py      one-off feature extraction, decoder training with early stopping
-  evaluate.py   image/pixel AUROC, validation-threshold metrics, gradient saliency
+  evaluate.py   image/pixel AUROC, AUPRO, bootstrap CIs, validation-threshold metrics, gradient saliency
+  patchcore.py  PatchCore baseline on the same features
+  synthetic.py  CutPaste-style synthetic defects for label-free score selection
   visualize.py  example grid and ROC figures
-  run.py        multi-seed CLI
+  run.py        multi-seed CLI for one category
+  benchmark.py  all 15 categories, one shared encoder, summary tables
+kaggle/         GPU job script and metadata for the full benchmark
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
-results/        committed metrics and figures for bottle
+results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
 ## Limitations
 
-- One category (`bottle`), one small test set (83 images): seed-to-seed spread is reported, but the test-set
-  sampling uncertainty is larger than that spread.
-- 128×128 input, chosen for CPU speed. Thin defects lose detail; MVTec work usually uses 224–256 px.
-- Every seed reached its best validation loss at the final epoch (20), so the decoders are probably not fully
-  converged. Training longer was not explored, to avoid tuning against the test set.
-- The validation threshold rests on only 41 good images. A deployment would need a much larger normal set to
-  fix a reliable operating point.
+- Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
+  sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
+- Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
+- Training is borderline converged (best epoch 92–100 of 100); the reconstruction numbers may rise slightly with a
+  higher cap. PatchCore is the stronger method on these features regardless.
+- The validation threshold rests on a few dozen good images per category and fails outright on leather at 128 px.
+  A deployment would need a much larger normal set to fix a reliable operating point.

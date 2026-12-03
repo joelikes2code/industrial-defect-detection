@@ -1,0 +1,2 @@
+# Demo only (python -m demo.app); the core package does not need it.
+gradio>=5.0
