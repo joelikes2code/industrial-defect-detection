@@ -1,0 +1,13 @@
+{
+  "id": "joelikes2code/mvtec-ad-feature-reconstruction-benchmark",
+  "title": "MVTec AD feature reconstruction benchmark",
+  "code_file": "run_benchmark_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["ipythonx/mvtec-ad", "joelikes2code/defect-detection-code"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

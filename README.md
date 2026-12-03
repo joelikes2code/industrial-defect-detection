@@ -55,6 +55,39 @@ No threshold is fitted on test labels. Full numbers per seed, plus training curv
 - **Context:** state-of-the-art methods such as PatchCore reach about 1.00 image AUROC on `bottle` at higher
   resolution. This project is a compact, explainable baseline, not a state-of-the-art claim.
 
+## Results: all 15 MVTec AD categories
+
+One model per category (the standard protocol), same hyperparameters as `bottle` (none were tuned per category),
+5 seeds, Kaggle Tesla T4. Mean over the 15 per-category means:
+
+| Input | Image AUROC | Pixel AUROC | IoU (top 5%) | Saliency pixel AUROC | Recall @ val thr | FPR @ val thr |
+|---|---|---|---|---|---|---|
+| 128×128 | **0.809** | **0.917** | 0.180 | 0.747 | 0.545 | 0.123 |
+| 256×256 | 0.766 | 0.916 | 0.177 | 0.724 | 0.488 | 0.070 |
+
+Per-category tables (mean ± std over seeds): [`results/128px/summary.md`](results/128px/summary.md),
+[`results/256px/summary.md`](results/256px/summary.md). Per-seed metrics, training curves and ROC curves are in
+each category folder. The Kaggle run's `bottle` at 128 px (0.960) matches the CPU run above (0.961).
+
+**How to read these numbers:**
+- **`bottle` is one of the easy categories.** Across the benchmark the method reaches 0.81 image AUROC, against
+  about 0.99 for PatchCore. Strong: leather (1.00), bottle, hazelnut, tile, wood (≥ 0.94). Near chance: screw
+  (0.58), grid (0.59), capsule (0.64).
+- **Localization is much stronger than image-level detection.** Screw and capsule have pixel AUROC 0.91 and 0.96
+  but image AUROC 0.58 and 0.64: the map finds the defects, but the top-k image score cannot separate them from
+  scattered high spots on good images. The weak link is the image score, not the decoders.
+- **The heatmap beats gradient saliency on all 15 categories at both resolutions** (mean pixel AUROC 0.92 vs.
+  0.75 at 128 px).
+- **Higher resolution is not uniformly better.** 256 px helps bottle, hazelnut, wood, carpet and grid, and hurts
+  transistor (0.81 → 0.61), cable, toothbrush, zipper and tile. A plausible but **untested** explanation: the
+  `layer2`/`layer3` receptive field is fixed in pixels, so at 256 px it covers less of the object, which matters
+  for structural defects (missing or misplaced parts) more than for surface defects.
+- **The validation threshold can fail badly.** Leather at 128 px ranks perfectly (AUROC 1.00) yet flags 62% of good
+  test images, because good test images score above the 95th percentile of good validation images.
+- **Not a converged comparison.** Every one of the 75 runs per resolution (15 categories × 5 seeds) reached its best validation loss at
+  epoch 19 or 20 of 20, so the decoders are undertrained, likely more so at 256 px. Treat "128 px beats 256 px"
+  as provisional.
+
 ## What changed from the original Colab notebook
 
 The project began as an exploratory Colab notebook, kept unchanged (outputs stripped) in
@@ -105,6 +138,13 @@ pytest tests                                                         # 11 tests,
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
 
+**Full benchmark** (all 15 categories; about 20 min per resolution on a T4 GPU, much longer on CPU):
+```bash
+python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4   # writes results/128px/
+```
+`kaggle/` holds the Kaggle GPU job that produced the committed 128 px and 256 px results. It expects the public
+`ipythonx/mvtec-ad` dataset and this package uploaded as a private dataset (see `kernel-metadata.json`).
+
 Or open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge above. It clones
 this repo and reads the dataset from your Google Drive.
 
@@ -119,18 +159,20 @@ defect_detection/
   train.py      one-off feature extraction, decoder training with early stopping
   evaluate.py   image/pixel AUROC, validation-threshold metrics, gradient saliency
   visualize.py  example grid and ROC figures
-  run.py        multi-seed CLI
+  run.py        multi-seed CLI for one category
+  benchmark.py  all 15 categories, one shared encoder, summary tables
+kaggle/         GPU job script and metadata for the full benchmark
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
-results/        committed metrics and figures for bottle
+results/        bottle/ (CPU run, with figures); 128px/ and 256px/ (full benchmark: metrics, ROC, summaries)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
 ## Limitations
 
-- One category (`bottle`), one small test set (83 images): seed-to-seed spread is reported, but the test-set
-  sampling uncertainty is larger than that spread.
-- 128×128 input, chosen for CPU speed. Thin defects lose detail; MVTec work usually uses 224–256 px.
-- Every seed reached its best validation loss at the final epoch (20), so the decoders are probably not fully
-  converged. Training longer was not explored, to avoid tuning against the test set.
-- The validation threshold rests on only 41 good images. A deployment would need a much larger normal set to
-  fix a reliable operating point.
+- Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
+  sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
+- Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
+- Every run reached its best validation loss at epoch 19–20 of 20, so the decoders are undertrained. Raising the
+  epoch cap and letting validation-loss early stopping decide is the next step; it uses no test data.
+- The validation threshold rests on a few dozen good images per category and fails outright on leather at 128 px.
+  A deployment would need a much larger normal set to fix a reliable operating point.

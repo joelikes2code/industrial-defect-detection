@@ -1,0 +1,79 @@
+"""Run every MVTec AD category (one model per category, the standard protocol) and tabulate results.
+
+Usage:
+    python -m defect_detection.benchmark --data-root data/mvtec_anomaly_detection --img-size 128 --seeds 0 1 2 3 4
+
+Writes results/<img_size>px/<category>/{metrics.json, examples.png, roc.png} plus
+results/<img_size>px/summary.{json,md}.
+"""
+import argparse
+import json
+import time
+from pathlib import Path
+
+import torch
+
+from defect_detection.config import Config
+from defect_detection.model import FrozenResNet18Features
+from defect_detection.run import run_category
+
+TEXTURES = ["carpet", "grid", "leather", "tile", "wood"]
+OBJECTS = ["bottle", "cable", "capsule", "hazelnut", "metal_nut", "pill", "screw", "toothbrush", "transistor",
+           "zipper"]
+CATEGORIES = TEXTURES + OBJECTS
+TABLE_METRICS = [("image_auroc", "Image AUROC"), ("pixel_auroc", "Pixel AUROC"),
+                 ("iou_top_percent_defects", "IoU (top 5%)"), ("saliency_pixel_auroc", "Saliency pixel AUROC"),
+                 ("defect_recall_at_val_threshold", "Recall @ val thr"),
+                 ("good_false_positive_rate_at_val_threshold", "FPR @ val thr")]
+
+
+def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int) -> str:
+    def cell(s, k):
+        return f"{s[k]['mean']:.3f} ± {s[k]['std']:.3f}"
+
+    lines = [f"MVTec AD, {img_size}×{img_size}, mean ± std over seeds {seeds}.", "",
+             "| Category | " + " | ".join(name for _, name in TABLE_METRICS) + " |",
+             "|---|" + "---|" * len(TABLE_METRICS)]
+    for group, cats in (("Textures", TEXTURES), ("Objects", OBJECTS)):
+        present = [c for c in cats if c in summaries]
+        if not present:
+            continue
+        lines.append(f"| *{group}* |" + " |" * len(TABLE_METRICS))
+        lines += [f"| {c} | " + " | ".join(cell(summaries[c], k) for k, _ in TABLE_METRICS) + " |" for c in present]
+    # Mean over categories of the per-category means (the standard MVTec headline number).
+    lines.append("| **Mean** | " + " | ".join(
+        f"**{sum(s[k]['mean'] for s in summaries.values()) / len(summaries):.3f}**" for k, _ in TABLE_METRICS) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--data-root", default=Config.data_root)
+    p.add_argument("--img-size", type=int, default=Config.img_size)
+    p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    p.add_argument("--categories", nargs="+", default=CATEGORIES)
+    p.add_argument("--out", default="results")
+    a = p.parse_args()
+
+    out_root = Path(a.out) / f"{a.img_size}px"
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    encoder = FrozenResNet18Features(pretrained=True).to(device)
+    summaries, timings = {}, {}
+    for cat in a.categories:
+        t0 = time.time()
+        cfg = Config(data_root=a.data_root, category=cat, img_size=a.img_size)
+        summaries[cat] = run_category(cfg, a.seeds, out_root / cat, encoder=encoder)
+        timings[cat] = round(time.time() - t0, 1)
+        # Rewrite the summary after every category, so a run cut short still leaves usable results.
+        out_root.mkdir(parents=True, exist_ok=True)
+        (out_root / "summary.json").write_text(json.dumps(
+            {"img_size": a.img_size, "seeds": a.seeds, "device": str(device), "seconds_per_category": timings,
+             "summary": summaries}, indent=2))
+        (out_root / "summary.md").write_text(markdown_table(summaries, a.seeds, a.img_size), encoding="utf-8")
+
+    print("\n" + markdown_table(summaries, a.seeds, a.img_size))
+    print(f"total {sum(timings.values()) / 60:.1f} min -> {out_root}")
+
+
+if __name__ == "__main__":
+    main()

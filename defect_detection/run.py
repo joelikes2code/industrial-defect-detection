@@ -44,8 +44,14 @@ def summarize(per_seed: dict[int, dict]) -> dict:
 
 def main() -> None:
     cfg, seeds, out_dir = parse_args()
+    run_category(cfg, seeds, out_dir)
+
+
+def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenResNet18Features | None = None) -> dict:
+    """Train + evaluate one category over `seeds`; write metrics.json and figures to `out_dir`.
+    Returns the summary dict. Pass `encoder` to reuse an already-loaded backbone across categories."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"device={device} category={cfg.category} seeds={seeds}")
+    print(f"device={device} category={cfg.category} img_size={cfg.img_size} seeds={seeds}")
 
     train_set = MVTecCategory(cfg.data_root, cfg.category, "train", cfg.img_size)
     test_set = MVTecCategory(cfg.data_root, cfg.category, "test", cfg.img_size)
@@ -55,7 +61,7 @@ def main() -> None:
           f"{int((labels == 0).sum())} good)")
 
     t0 = time.time()
-    encoder = FrozenResNet18Features(pretrained=True).to(device)
+    encoder = encoder if encoder is not None else FrozenResNet18Features(pretrained=True).to(device)
     train_feats = extract_features(encoder, train_set, device)
     test_feats = extract_features(encoder, test_set, device)
     print(f"features extracted once in {time.time() - t0:.1f}s")
@@ -98,6 +104,7 @@ def main() -> None:
     for k, v in summary.items():
         print(f"  {k:45s} {v['mean']:.4f} +/- {v['std']:.4f}")
     print(f"-> {out_dir}")
+    return summary
 
 
 if __name__ == "__main__":
