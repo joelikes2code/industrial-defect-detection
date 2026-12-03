@@ -288,3 +288,17 @@ def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method):
     if method == "reconstruction":
         assert "image_auroc_val_selected" in summary and "saliency_aupro_30" in summary
         assert saved["training"]["0"]["selected_method"] in SCORE_METHODS
+
+
+def test_demo_checkpoint_round_trip_and_analysis(mvtec_root, tmp_path):
+    """The demo's core (no Gradio needed): train once, reload from the checkpoint, analyze an image."""
+    from demo.app import analyze, load_or_train
+    cfg = Config(data_root=str(mvtec_root), category="widget", img_size=SIZE, epochs=3, batch_size=4)
+    device, enc = torch.device("cpu"), FrozenResNet18Features(pretrained=False)
+    model, stats, thr = load_or_train(cfg, 0, enc, device, ckpt_dir=tmp_path)
+    assert (tmp_path / f"widget_{SIZE}px_seed0.pt").exists()
+    _, stats2, thr2 = load_or_train(cfg, 0, enc, device, ckpt_dir=tmp_path)
+    assert (stats2, thr2) == (stats, thr)
+    image = Image.open(next((mvtec_root / "widget" / "test" / "broken").glob("*.png")))
+    overlay, score, defect = analyze(image, enc, model, stats, thr, cfg, device)
+    assert overlay.size == image.size and isinstance(score, float) and defect == (score > thr)
