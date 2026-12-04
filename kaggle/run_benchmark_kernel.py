@@ -14,9 +14,10 @@ from pathlib import Path
 
 import torch
 
-RUN = "followups"  # "followups" or "benchmark", as in the Colab notebook
+RUN = "benchmark"  # "followups" or "benchmark", as in the Colab notebook
 REPO = "https://github.com/joelikes2code/industrial-defect-detection.git"
-REF = "d77b6b3e5554076a6d59f1e53e10423abc3d1db6"  # main after PR #3 (--holdout, --epochs)
+REF = "d641e1513c6c5d8b3725c486cf4922ba16f61044"  # conformal threshold + 200-epoch default
+# The follow-up run used d77b6b3e5554076a6d59f1e53e10423abc3d1db6 (main after PR #3, --holdout and --epochs).
 
 INPUT = Path("/kaggle/input")
 WORK = Path("/kaggle/working")
@@ -30,6 +31,8 @@ if RUN == "followups":
     JOBS += [(OUT / "holdout_split", ["--method", "reconstruction", "--img-size", s, "--holdout", "split"])
              for s in ("256", "128")]
 elif RUN == "benchmark":
+    # All defaults: 200 epochs, conformal threshold. PatchCore has no epochs, but it is rerun (minutes) because the
+    # earlier runs did not save the calibration scores its threshold is set from.
     JOBS = [(OUT, ["--method", m, "--img-size", s])
             for m, s in [("reconstruction", "128"), ("patchcore", "128"), ("reconstruction", "256"),
                          ("patchcore", "256")]]
