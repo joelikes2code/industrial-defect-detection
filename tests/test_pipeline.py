@@ -330,6 +330,22 @@ def test_selection_records_hits_regret_and_ties():
     assert s["hits"] == 1 and s["mean_regret"] == pytest.approx(0.075) and s["tie_decided"] == 1
 
 
+def test_conformal_threshold_is_the_right_order_statistic_and_controls_false_positives():
+    from defect_detection.evaluate import calibrated_threshold
+    cfg = Config()
+    s = np.arange(1, 40, dtype=float)  # n = 39: rank ceil(40 * 0.95) = 38
+    assert calibrated_threshold(s, cfg, "conformal") == 38.0
+    assert calibrated_threshold(s, cfg, "percentile") < 38.0  # the plain percentile sits lower
+    assert calibrated_threshold(np.arange(10.0), cfg, "conformal") == 9.0  # n < 19: the largest score
+    with pytest.raises(ValueError):
+        calibrated_threshold(s, cfg, "nope")
+    # Exchangeable scores: the share of new good images above the threshold averages <= 5% for small n.
+    rng = np.random.default_rng(0)
+    fpr = {rule: np.mean([(rng.normal(size=2000) > calibrated_threshold(rng.normal(size=20), cfg, rule)).mean()
+                          for _ in range(2000)]) for rule in ("conformal", "percentile")}
+    assert fpr["conformal"] <= 0.05 < fpr["percentile"]
+
+
 @pytest.mark.parametrize("method,holdout", [("reconstruction", "shared"), ("patchcore", "shared"),
                                             ("reconstruction", "split")])
 def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method, holdout):
@@ -343,6 +359,9 @@ def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method, hold
     for key in ("image_auroc", "image_auroc_ci95_low", "pixel_auroc", "aupro_30", "val_threshold"):
         assert key in summary
     assert len(saved["test_images"]["scores"]["0"]) == len(saved["test_images"]["label"])
+    assert len(saved["calibration_scores"]["0"]) == saved["training"]["0"]["n_calibration"]
+    assert {"val_threshold_conformal", "good_false_positive_rate_at_val_threshold_percentile"} <= set(summary)
+    assert summary["val_threshold"] == summary["val_threshold_conformal"]
     assert (tmp_path / "out" / "roc.png").exists() and (tmp_path / "out" / "examples.png").exists()
     if method == "reconstruction":
         assert "image_auroc_val_selected" in summary and "saliency_aupro_30" in summary
@@ -357,7 +376,7 @@ def test_demo_checkpoint_round_trip_and_analysis(mvtec_root, tmp_path):
     cfg = Config(data_root=str(mvtec_root), category="widget", img_size=SIZE, epochs=3, batch_size=4)
     device, enc = torch.device("cpu"), FrozenResNet18Features(pretrained=False)
     model, stats, thr = load_or_train(cfg, 0, enc, device, ckpt_dir=tmp_path)
-    assert (tmp_path / f"widget_{SIZE}px_seed0.pt").exists()
+    assert (tmp_path / f"widget_{SIZE}px_3ep_conformal_seed0.pt").exists()
     _, stats2, thr2 = load_or_train(cfg, 0, enc, device, ckpt_dir=tmp_path)
     assert (stats2, thr2) == (stats, thr)
     image = Image.open(next((mvtec_root / "widget" / "test" / "broken").glob("*.png")))

@@ -1,7 +1,8 @@
 """Image- and pixel-level evaluation, plus gradient saliency.
 
 No threshold is ever fitted on test labels: AUROC needs none, and the one decision threshold reported
-comes from the held-out GOOD validation images. The level standardization statistics come from the
+comes from the held-out GOOD validation images (a split-conformal quantile by default, see
+Config.threshold_rule). The level standardization statistics come from the
 training images, so the validation images used for the threshold stay untouched by the scoring.
 """
 from dataclasses import dataclass
@@ -153,14 +154,40 @@ def synthetic_selection(val: LevelMaps, synth: LevelMaps, stats: LevelStats, cfg
     return out, best
 
 
+THRESHOLD_RULES = ("conformal", "percentile")
+
+
+def calibrated_threshold(val_scores: np.ndarray, cfg: Config, rule: str | None = None) -> float:
+    """Decision threshold from good calibration scores; an image is flagged when its score is ABOVE it.
+    See Config.threshold_rule. `rule` overrides cfg.threshold_rule."""
+    rule = rule or cfg.threshold_rule
+    s = np.sort(np.asarray(val_scores, dtype=float))
+    if rule == "percentile":
+        return float(np.percentile(s, cfg.val_threshold_percentile))
+    if rule == "conformal":
+        n = len(s)
+        k = int(np.ceil((n + 1) * cfg.val_threshold_percentile / 100))  # 1-based rank
+        return float(s[min(k, n) - 1])
+    raise ValueError(f"unknown threshold rule {rule!r}; expected one of {THRESHOLD_RULES}")
+
+
+def threshold_metrics(scores: np.ndarray, val_scores: np.ndarray, labels: np.ndarray, cfg: Config,
+                      rule: str | None = None) -> dict:
+    """Threshold, defect recall and good-image false-positive rate on the test set for one threshold rule."""
+    defect = labels == 1
+    threshold = calibrated_threshold(val_scores, cfg, rule)
+    pred = scores > threshold
+    return {"val_threshold": threshold,
+            "defect_recall_at_val_threshold": float(pred[defect].mean()),
+            "good_false_positive_rate_at_val_threshold": float(pred[~defect].mean())}
+
+
 def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndarray, labels: np.ndarray,
                      masks: torch.Tensor, cfg: Config) -> dict:
     """Image/pixel AUROC, localization IoU and validation-threshold metrics. Shared by every method, so the
     reconstruction model and the PatchCore baseline are scored by identical code."""
     defect = labels == 1
     gt = masks.numpy()
-    threshold = float(np.percentile(val_scores, cfg.val_threshold_percentile))
-    pred = scores > threshold
     ci_low, ci_high = bootstrap_auroc_ci(labels, scores)
     return {
         "image_auroc": float(roc_auc_score(labels, scores)),
@@ -171,9 +198,10 @@ def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndar
         "iou_top_percent_defects": float(np.mean([
             top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect])
         ])),
-        "val_threshold": threshold,
-        "defect_recall_at_val_threshold": float(pred[defect].mean()),
-        "good_false_positive_rate_at_val_threshold": float(pred[~defect].mean()),
+        **threshold_metrics(scores, val_scores, labels, cfg),
+        # Every rule, under its own name, so a run can be compared with runs made under the other rule.
+        **{f"{k}_{rule}": v for rule in THRESHOLD_RULES for k, v in threshold_metrics(scores, val_scores, labels, cfg,
+                                                                                      rule).items()},
     }
 
 

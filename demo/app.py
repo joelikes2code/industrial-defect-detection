@@ -21,7 +21,7 @@ from PIL import Image
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory, image_transform
-from defect_detection.evaluate import compute_level_maps, level_stats, maps_for, scores_for
+from defect_detection.evaluate import calibrated_threshold, compute_level_maps, level_stats, maps_for, scores_for
 from defect_detection.model import FeatureReconstructor, FrozenResNet18Features
 from defect_detection.scoring import LevelStats, level_errors, method_map, method_scores
 from defect_detection.train import extract_features, split_indices, train_decoders
@@ -30,7 +30,7 @@ from defect_detection.train import extract_features, split_indices, train_decode
 def load_or_train(cfg: Config, seed: int, encoder: FrozenResNet18Features, device: torch.device,
                   ckpt_dir: Path = Path("checkpoints")) -> tuple[FeatureReconstructor, LevelStats, float]:
     """Decoders, level statistics and the validation threshold for one seed, cached as a checkpoint."""
-    ckpt = ckpt_dir / f"{cfg.category}_{cfg.img_size}px_seed{seed}.pt"
+    ckpt = ckpt_dir / f"{cfg.category}_{cfg.img_size}px_{cfg.epochs}ep_{cfg.threshold_rule}_seed{seed}.pt"
     model = FeatureReconstructor().to(device)
     if ckpt.exists():
         state = torch.load(ckpt, map_location=device, weights_only=True)  # tensors and plain numbers only
@@ -44,7 +44,7 @@ def load_or_train(cfg: Config, seed: int, encoder: FrozenResNet18Features, devic
     result = train_decoders(feats.subset(tr_idx), feats.subset(va_idx), cfg, seed, device)
     stats = level_stats(result.model, feats.subset(tr_idx), cfg, device)
     val_maps = maps_for(compute_level_maps(result.model, feats.subset(va_idx), cfg, device), cfg.score_method, stats, cfg)
-    threshold = float(np.percentile(scores_for(val_maps, cfg.score_method, cfg).numpy(), cfg.val_threshold_percentile))
+    threshold = calibrated_threshold(scores_for(val_maps, cfg.score_method, cfg).numpy(), cfg)
     ckpt.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"decoders": result.model.state_dict(), "level_stats": asdict(stats), "threshold": threshold}, ckpt)
     return result.model, stats, threshold
@@ -77,7 +77,7 @@ def build_app(cfg: Config, seed: int = 0):
             return None, "Upload an image."
         overlay, score, defect = analyze(image, encoder, model, stats, threshold, cfg, device)
         return overlay, (f"**{'DEFECT' if defect else 'OK'}**: score {score:.2f} vs. threshold {threshold:.2f} "
-                         "(95th percentile of good validation images).")
+                         "(set on good validation images to flag at most 5% of good images).")
 
     test_dir = Path(cfg.data_root) / cfg.category / "test"
     examples = [[str(sorted(d.glob("*.png"))[0])] for d in sorted(test_dir.iterdir()) if d.is_dir()] if test_dir.is_dir() else []
