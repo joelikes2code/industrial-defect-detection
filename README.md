@@ -135,6 +135,7 @@ metrics, training curves, ROC curves and the per-image test scores.
 - **The pre-registered score is not the best one at 256 px.** Top-k beats `std_smoothmax` (0.866 vs. 0.852). The
   headline stays the pre-registered default. The label-free CutPaste selector, which never sees test labels,
   recovers most of the gap (0.865); at 128 px all four scores are within 0.002, so the choice matters little there.
+  How often it picks the right method, and where it is guessing: [follow-up experiments](#does-the-label-free-selector-pick-the-right-score-on-textures-mostly-on-objects-it-often-cannot-tell).
 - **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.935 vs. 0.778 at 128 px).
 - **100 epochs was not enough.** Best validation loss came at epoch 92–100 of the 100-epoch cap, which the cosine
   schedule alone could explain. Rerunning grid, screw and capsule with a 200-epoch schedule settled it: best
@@ -149,7 +150,7 @@ the cap with early stopping and the scoring changes account for the difference.
 
 ## Follow-up experiments
 
-Two questions the benchmark left open, both run on a Kaggle Tesla T4 with
+Three questions the benchmark left open. The first two were run on a Kaggle Tesla T4 with
 [`kaggle/run_benchmark_kernel.py`](kaggle/run_benchmark_kernel.py) (`RUN = "followups"`), the same 5 seeds and the
 same train/validation splits as the headline run, so each test image is scored by both runs and the comparisons are
 paired. The headline run was on Colab and these on Kaggle; the training code for the default `shared` setting is
@@ -211,6 +212,40 @@ images the model was never selected on. All 15 categories, 100 epochs:
   tested separately*, is the smaller calibration set rather than the removal of reuse.
 - So the weak operating point comes from too few good images, not from reusing them. The published numbers keep the
   `shared` default. Full tables: [`results/holdout_split/`](results/holdout_split/).
+
+### Does the label-free selector pick the right score? On textures mostly; on objects it often cannot tell.
+
+This one needs no new run: `python -m defect_detection.selection` reads the saved `metrics.json` files. For every
+seed it compares the score method the CutPaste selector chose, without any test label, with the method that turned
+out best on the real test set. Headline runs, 100 epochs, 15 categories × 5 seeds:
+
+| Input | Selector picks the test-best method | Random pick (expected) | Hits where the choice matters (spread ≥ 0.01) | Image AUROC lost vs. test-best: selector / fixed default / random | Picks decided by a tie |
+|---|---|---|---|---|---|
+| 128×128 | 38 of 75 (51%) | 34% | 4 of 13 | 0.002 / 0.004 / 0.003 | 35 of 75 |
+| 256×256 | 44 of 75 (59%) | 29% | 31 of 57 | 0.003 / 0.016 / 0.010 | 24 of 75 |
+
+Spread is the test AUROC of the best minus the worst of the four methods for that seed. Full per-category tables
+(which method was picked, which was best, hits, regret): [`results/cutpaste_selection.md`](results/cutpaste_selection.md).
+
+- **At 256 px it is worth having.** The methods differ there (mean spread 0.020), and the selector gives up 0.003
+  image AUROC to the hindsight-best method against 0.016 for the fixed default, about 80% of the gap closed
+  without a test label. It also hits slightly more often than the best single method chosen with hindsight
+  (`std_topk`, 55%). At 128 px the four methods are within 0.006 on average, so the choice barely matters and the
+  hit rate there is mostly noise (in the 13 seeds where the choice did matter, it was right 4 times).
+- **It works on textures and struggles on objects.** Textures: 18 and 19 of 25 hits (carpet and tile right on 18 of
+  20 seeds across both sizes). Objects: 20 and 25 of 50. On objects the CutPaste task is too easy: at 128 px all
+  four methods score about 0.98–1.00 synthetic AUROC on every object, and in 30 of 50 object seeds at 128 px (19 of 50 at 256 px) the top
+  synthetic AUROCs tie exactly, so the tie-break (the configured default, then `raw_topk`) makes the pick, not the
+  data. A pasted patch on a clean object stands out far more than, say, damage to a screw thread.
+- **Fewer selection images make it worse.** With `--holdout split` (half the held-out images) the hit rate falls to
+  39% and 49%, and tie-decided picks rise to 52 and 36 of 75. The three 200-epoch categories: 6 and 9 of 15.
+- **Caveats.** The test-best label is itself noisy: the gaps between methods (0.006–0.020) are well inside the
+  per-category bootstrap CI half-width (0.05–0.07), and the 5 seeds of a category share one test set, so the pooled
+  hit rate is not from independent trials. A possible fix, *not tested*: harder synthetic defects on objects
+  (smaller, lower-contrast or blended patches) so the selector is not saturated.
+
+The analysis is scripted so it can be regenerated on the 200-epoch rerun: `python -m defect_detection.selection
+--runs <run dirs>` (the defaults are the headline runs, plus the follow-up runs as summary rows).
 
 ## What changed from the original Colab notebook
 
@@ -296,10 +331,11 @@ defect_detection/
   run.py        multi-seed CLI for one category
   benchmark.py  all 15 categories, one shared encoder, summary tables
   compare.py    paired bootstrap of the AUROC difference between two runs, from saved scores
+  selection.py  how often the label-free CutPaste selector picks the test-best score, from saved metrics
 kaggle/         GPU job script and metadata (same experiments as the Colab notebook)
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark);
-                epochs200/ and holdout_split/ (follow-up experiments)
+                epochs200/ and holdout_split/ (follow-up experiments); cutpaste_selection.md (selector check)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
