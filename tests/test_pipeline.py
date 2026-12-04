@@ -14,7 +14,7 @@ from defect_detection.run import run_category
 from defect_detection.synthetic import CutPasteSet
 from defect_detection.scoring import (SCORE_METHODS, LevelStats, anomaly_map, gaussian_smooth, image_scores,
                                       method_map, normalize_per_image, standardized_map, top_percent_iou)
-from defect_detection.train import extract_features, split_indices, train_decoders
+from defect_detection.train import extract_features, split_holdout, split_indices, train_decoders
 
 SIZE = 64
 
@@ -118,6 +118,19 @@ def test_split_is_disjoint_and_seeded():
     tr, va = split_indices(50, 0.2, seed=3)
     assert len(va) == 10 and len(tr) == 40 and not set(tr.tolist()) & set(va.tolist())
     assert torch.equal(va, split_indices(50, 0.2, seed=3)[1])
+
+
+def test_split_holdout_shared_reuses_and_split_halves_disjointly():
+    _, va = split_indices(50, 0.2, seed=3)
+    stop, cal = split_holdout(va, "shared")
+    assert torch.equal(stop, va) and torch.equal(cal, va)
+    stop, cal = split_holdout(va, "split")
+    assert len(stop) == 5 and len(cal) == 5 and set(stop.tolist()) | set(cal.tolist()) == set(va.tolist())
+    assert not set(stop.tolist()) & set(cal.tolist())
+    with pytest.raises(ValueError):
+        split_holdout(va[:1], "split")
+    with pytest.raises(ValueError):
+        split_holdout(va, "nope")
 
 
 def test_end_to_end_on_synthetic_data_separates_defects(mvtec_root):
@@ -296,10 +309,12 @@ def test_paired_bootstrap_is_zero_for_identical_methods_and_tighter_than_unpaire
     assert pl <= r["diff"] <= ph and ph - pl < uh - ul
 
 
-@pytest.mark.parametrize("method", ["reconstruction", "patchcore"])
-def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method):
+@pytest.mark.parametrize("method,holdout", [("reconstruction", "shared"), ("patchcore", "shared"),
+                                            ("reconstruction", "split")])
+def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method, holdout):
     import json
-    cfg = Config(data_root=str(mvtec_root), category="widget", img_size=SIZE, epochs=3, batch_size=4)
+    cfg = Config(data_root=str(mvtec_root), category="widget", img_size=SIZE, epochs=3, batch_size=4,
+                 val_split=0.4, holdout=holdout)
     enc = FrozenResNet18Features(pretrained=False)
     summary = run_category(cfg, [0, 1], tmp_path / "out", encoder=enc, method=method)
     saved = json.loads((tmp_path / "out" / "metrics.json").read_text())
@@ -311,6 +326,8 @@ def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method):
     if method == "reconstruction":
         assert "image_auroc_val_selected" in summary and "saliency_aupro_30" in summary
         assert saved["training"]["0"]["selected_method"] in SCORE_METHODS
+        t = saved["training"]["0"]
+        assert (t["n_early_stopping"], t["n_calibration"]) == ((1, 1) if holdout == "split" else (2, 2))
 
 
 def test_demo_checkpoint_round_trip_and_analysis(mvtec_root, tmp_path):
