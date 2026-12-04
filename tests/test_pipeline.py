@@ -309,6 +309,27 @@ def test_paired_bootstrap_is_zero_for_identical_methods_and_tighter_than_unpaire
     assert pl <= r["diff"] <= ph and ph - pl < uh - ul
 
 
+def test_selection_records_hits_regret_and_ties():
+    from defect_detection.selection import seed_records, summarize
+    methods = ("raw_topk", "raw_smoothmax", "std_topk", "std_smoothmax")
+
+    def seed(test, synth):
+        return {**{f"image_auroc_{m}": v for m, v in zip(methods, test)},
+                **{f"synthetic_val_auroc_{m}": v for m, v in zip(methods, synth)}}
+
+    metrics = {"config": {"score_method": "std_smoothmax"},
+               "per_seed": {"0": seed([0.90, 0.80, 0.95, 0.85], [0.7, 0.6, 0.9, 0.8]),   # picks the test-best
+                            "1": seed([0.90, 0.90, 0.80, 0.70], [1.0, 1.0, 0.9, 0.9])},  # tied, tie-break picks
+               "training": {"0": {"selected_method": "std_topk"}, "1": {"selected_method": "raw_topk"}}}
+    r0, r1 = seed_records(metrics)
+    assert r0["hit"] and r0["regret"] == 0 and r0["regret_default"] == pytest.approx(0.10) and not r0["tie"]
+    assert r1["hit"] and r1["test_best"] == ["raw_topk", "raw_smoothmax"] and r1["chance_hit"] == 0.5
+    assert r1["tie"] and r1["spread"] == pytest.approx(0.20)
+    metrics["training"]["0"]["selected_method"] = "raw_smoothmax"
+    s = summarize(seed_records(metrics))
+    assert s["hits"] == 1 and s["mean_regret"] == pytest.approx(0.075) and s["tie_decided"] == 1
+
+
 @pytest.mark.parametrize("method,holdout", [("reconstruction", "shared"), ("patchcore", "shared"),
                                             ("reconstruction", "split")])
 def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method, holdout):
