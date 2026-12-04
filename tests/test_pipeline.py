@@ -273,6 +273,29 @@ def test_bootstrap_ci_brackets_the_estimate():
     assert bootstrap_auroc_ci(labels, labels.astype(float), n_boot=50) == (1.0, 1.0)
 
 
+def test_pair_matrix_mean_is_sklearn_auroc_including_ties():
+    from sklearn.metrics import roc_auc_score
+    from defect_detection.compare import pair_matrix
+    rng = np.random.default_rng(0)
+    labels = np.r_[np.ones(30), np.zeros(20)].astype(int)
+    scores = rng.integers(0, 6, size=(3, 50)).astype(float)  # few distinct values: many ties
+    expected = np.mean([roc_auc_score(labels, s) for s in scores])
+    assert pair_matrix(labels, scores).mean() == pytest.approx(expected)
+
+
+def test_paired_bootstrap_is_zero_for_identical_methods_and_tighter_than_unpaired():
+    from defect_detection.compare import bootstrap_difference, interval
+    rng = np.random.default_rng(1)
+    labels = np.r_[np.ones(40), np.zeros(25)].astype(int)
+    a = labels + rng.normal(0, 0.8, size=(2, 65))
+    same = bootstrap_difference(labels, a, a, n_boot=500)
+    assert np.all(same["paired_samples"] == 0) and same["diff"] == 0
+    b = a + rng.normal(0, 0.3, size=a.shape)  # a correlated second method, like two methods on the same images
+    r = bootstrap_difference(labels, a, b, n_boot=2000)
+    (pl, ph), (ul, uh) = interval(r["paired_samples"]), interval(r["unpaired_samples"])
+    assert pl <= r["diff"] <= ph and ph - pl < uh - ul
+
+
 @pytest.mark.parametrize("method", ["reconstruction", "patchcore"])
 def test_run_category_writes_complete_metrics(mvtec_root, tmp_path, method):
     import json

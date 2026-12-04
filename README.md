@@ -6,6 +6,11 @@ Unsupervised visual inspection on [MVTec AD](https://www.mvtec.com/company/resea
 trained **only on defect-free products** flags defective ones and shows *where* the defect is, with no defect
 examples needed for training.
 
+**Start here:** the project began as a notebook that reported image AUROC **0.28**, worse than random. The model
+was fine; the evaluation had three bugs (inverted labels, scoring normalized maps, thresholds tuned on the test set).
+Fixing them gave 0.96 on the same model. The [postmortem](#what-changed-from-the-original-colab-notebook) explains
+each one and the test that now guards against it.
+
 ![Example detections: original, feature-reconstruction heatmap, gradient saliency, ground-truth mask](results/bottle/examples.png)
 
 ## Method
@@ -19,8 +24,8 @@ examples needed for training.
    `0.2 · layer2 + 0.8 · layer3`. Defects are what the decoders have never seen, so they reconstruct badly.
 4. **Image score.** Default `std_smoothmax`: each level's error is z-scored with training-image statistics, the
    two are averaged, and the score is the maximum of the Gaussian-smoothed map. This default was fixed **before**
-   the full benchmark was run. Three alternatives (raw `0.2/0.8` weighting, mean of the top 0.5% of pixels) are
-   always reported as ablations, and a label-free selector picks among them using CutPaste-style synthetic
+   the full benchmark was run. The other three combinations of the two choices (raw `0.2/0.8` weighting instead of
+   z-scoring, and/or the mean of the top 0.5% of pixels instead of the smoothed max) are always reported as ablations, and a label-free selector picks among them using CutPaste-style synthetic
    defects pasted onto good validation images (no test labels).
 5. **Explanations.** The anomaly map itself, plus a gradient saliency map (|∂score/∂pixel|) for comparison.
 6. **Baseline.** PatchCore (10% coreset memory bank, nearest-patch distance) on the **same** frozen
@@ -65,6 +70,9 @@ No threshold is fitted on test labels. Full numbers per seed, plus training curv
 
 One model per category (the standard protocol), no per-category tuning, **5 seeds**, Colab Tesla T4.
 Each cell is the mean over the 15 per-category means (each of those a mean over 5 seeds).
+Pixel metrics (pixel AUROC, AUPRO, IoU) are computed **at the input resolution**: ground-truth masks are resized
+(nearest neighbour) to 128 or 256 px, not scored at MVTec's original 700–1024 px. Published pixel-level numbers
+usually use full resolution, so these are not directly comparable to them.
 
 | Method | Input | Image AUROC | Pixel AUROC | AUPRO@0.3 | IoU (top 5%) | Recall @ val thr | FPR @ val thr | Time |
 |---|---|---|---|---|---|---|---|---|
@@ -101,14 +109,22 @@ Full tables with ± std over seeds, bootstrap 95% CIs, the scoring ablation and 
 metrics, training curves, ROC curves and the per-image test scores.
 
 **How to read these numbers:**
-- **PatchCore wins, clearly.** On the same frozen features, PatchCore at 256 px beats the reconstruction model by
-  0.12 image AUROC and is at least as good on every category. The reconstruction model is a well-instrumented
-  learning baseline, not a competitive method. A plausible reason, **not tested here**: PatchCore compares each
+- **PatchCore wins, clearly, but not on every category.** On the same frozen features, PatchCore at 256 px beats
+  the reconstruction model by 0.125 image AUROC (paired bootstrap 95% CI 0.108 to 0.144). Per category, the paired
+  interval excludes zero on 11 of 15; on leather, wood, bottle and toothbrush the two are statistically
+  indistinguishable (at 128 px: 9 of 15). Its point estimate is never lower, but that is not the same as being
+  better everywhere. Both methods score the same test images, so the comparison resamples images once and scores
+  both on each resample, which cancels shared difficulty and narrows the intervals (median width 0.11 vs. 0.14
+  unpaired). See [`results/comparison_256px.md`](results/comparison_256px.md) and
+  [`results/comparison_128px.md`](results/comparison_128px.md), made from the saved scores by
+  `python -m defect_detection.compare`. The reconstruction model is a well-instrumented learning baseline, not a
+  competitive method. A plausible reason, **not tested here**: PatchCore compares each
   test patch directly with stored normal patches, while the decoders must learn to reconstruct normal features and
   partly generalize to reconstructing defects as well.
 - **Seed spread is small; test-set sampling is not.** Seed-to-seed std of image AUROC is at most 0.03, but the
   bootstrap 95% CI of one category's reconstruction image AUROC has a median half-width of 0.05 (128 px) to 0.07
-  (256 px), up to 0.13 on grid, so per-category differences below about 0.05 should not be over-read.
+  (256 px), up to 0.13 on grid, so per-category differences below about 0.05 should not be over-read. To compare two
+  methods, use the paired intervals above rather than overlapping per-method CIs.
 - **Localization is stronger than detection for reconstruction.** Screw and capsule reach pixel AUROC 0.94–0.98
   but image AUROC 0.62–0.74: the map finds the defects, but the image score cannot separate them from scattered
   high spots on good images.
@@ -118,9 +134,12 @@ metrics, training curves, ROC curves and the per-image test scores.
   headline stays the pre-registered default. The label-free CutPaste selector, which never sees test labels,
   recovers most of the gap (0.865); at 128 px all four scores are within 0.002, so the choice matters little there.
 - **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.935 vs. 0.778 at 128 px).
-- **Convergence is borderline.** Best validation loss came at epoch 92–100 (median 97–98) of the 100-epoch cap at
-  both sizes; a third of runs reached the cap and the rest stopped only shortly before it, improving by less than
-  0.1% per 6 epochs. More epochs would probably help a little, not change the ranking against PatchCore.
+- **Convergence is untested, not shown to be borderline.** Best validation loss came at epoch 92–100 (median
+  97–98) of the 100-epoch cap. That is largely what the schedule produces: cosine annealing with `T_max` = the cap
+  drives the learning rate to zero at epoch 100, so the last epochs make the smallest, steadiest steps and a late
+  best epoch is expected whatever the cap. Raising the cap would move the best epoch with it. The real test is to
+  rerun a few categories with a 200-epoch schedule and compare the final validation loss and test AUROC; that has
+  not been done yet.
 - **The validation threshold is the weak operating point.** It rests on 12–78 good validation images per category (leather at 128 px still
   flags 57% of good test images despite AUROC 1.00), and recall
   at that threshold (0.60–0.66 for reconstruction) is far below what the AUROC suggests.
@@ -173,7 +192,7 @@ data/mvtec_anomaly_detection/bottle/{train/good, test/<defect types + good>, gro
 **Run:**
 ```bash
 python -m defect_detection.run --category bottle --seeds 0 1 2 3 4   # writes results/bottle/
-pytest tests                                                         # 26 tests, no dataset or download needed
+pytest tests                                                         # 28 tests, no dataset or download needed
 ```
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
@@ -184,7 +203,8 @@ reconstruction, 13 and 75 min for PatchCore; much longer on CPU):
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4                    # results/128px/
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method patchcore # results/patchcore_128px/
 ```
-`--resume` skips categories already in the run's `summary.json`. The committed results were produced with
+`--resume` skips categories already in the run's `summary.json`. Once both methods have run at a size,
+`python -m defect_detection.compare --img-size 128 256` writes the paired comparison from the saved test scores. The committed results were produced with
 [`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb), which copies MVTec AD from Google Drive to
 the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job.
 
@@ -206,6 +226,7 @@ defect_detection/
   visualize.py  example grid and ROC figures
   run.py        multi-seed CLI for one category
   benchmark.py  all 15 categories, one shared encoder, summary tables
+  compare.py    paired bootstrap of the AUROC difference between two runs, from saved scores
 kaggle/         GPU job script and metadata for the full benchmark
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark)
@@ -217,7 +238,13 @@ tests/          unit tests on a synthetic MVTec-style folder
 - Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
   sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
 - Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
-- Training is borderline converged (best epoch 92–100 of 100); the reconstruction numbers may rise slightly with a
-  higher cap. PatchCore is the stronger method on these features regardless.
+- Whether 100 epochs is enough is untested (the late best epoch is an artifact of the cosine schedule; see above).
+  PatchCore is the stronger method on these features regardless.
+- Pixel metrics are at input resolution (128 or 256 px), not MVTec's full resolution.
 - The validation threshold rests on a few dozen good images per category and fails outright on leather at 128 px.
   A deployment would need a much larger normal set to fix a reliable operating point.
+
+## License
+
+Code: [MIT](LICENSE). The MVTec AD dataset is not included and is licensed separately under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only).
