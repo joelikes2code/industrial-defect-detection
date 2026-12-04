@@ -32,7 +32,9 @@ each one and the test that now guards against it.
    `layer2`+`layer3` features, so the comparison isolates the method rather than the backbone.
 
 Because the encoder is frozen and there is no augmentation, its features are computed once and only the
-decoders are trained. Training runs up to 100 epochs with early stopping on validation loss.
+decoders are trained. Training runs up to 100 epochs with early stopping on validation loss. That cap turned out
+to be too short for some categories (see [follow-up experiments](#follow-up-experiments)); the headline benchmark
+below still uses it.
 
 ## Results: MVTec AD `bottle`
 
@@ -134,18 +136,81 @@ metrics, training curves, ROC curves and the per-image test scores.
   headline stays the pre-registered default. The label-free CutPaste selector, which never sees test labels,
   recovers most of the gap (0.865); at 128 px all four scores are within 0.002, so the choice matters little there.
 - **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.935 vs. 0.778 at 128 px).
-- **Convergence is untested, not shown to be borderline.** Best validation loss came at epoch 92–100 (median
-  97–98) of the 100-epoch cap. That is largely what the schedule produces: cosine annealing with `T_max` = the cap
-  drives the learning rate to zero at epoch 100, so the last epochs make the smallest, steadiest steps and a late
-  best epoch is expected whatever the cap. Raising the cap would move the best epoch with it. The real test is to
-  rerun a few categories with a 200-epoch schedule and compare the final validation loss and test AUROC; that has
-  not been done yet.
+- **100 epochs was not enough.** Best validation loss came at epoch 92–100 of the 100-epoch cap, which the cosine
+  schedule alone could explain. Rerunning grid, screw and capsule with a 200-epoch schedule settled it: best
+  validation loss fell another 28–39% and image AUROC rose on capsule and screw. See
+  [follow-up experiments](#follow-up-experiments). The tables above are still the 100-epoch run.
 - **The validation threshold is the weak operating point.** It rests on 12–78 good validation images per category (leather at 128 px still
   flags 57% of good test images despite AUROC 1.00), and recall
   at that threshold (0.60–0.66 for reconstruction) is far below what the AUROC suggests.
 
 An earlier Kaggle run with a 20-epoch cap and the raw top-k score reached 0.809 (128 px) and 0.766 (256 px). Raising
 the cap with early stopping and the scoring changes account for the difference.
+
+## Follow-up experiments
+
+Two questions the benchmark left open, both run on a Kaggle Tesla T4 with
+[`kaggle/run_benchmark_kernel.py`](kaggle/run_benchmark_kernel.py) (`RUN = "followups"`), the same 5 seeds and the
+same train/validation splits as the headline run, so each test image is scored by both runs and the comparisons are
+paired. The headline run was on Colab and these on Kaggle; the training code for the default `shared` setting is
+unchanged between the two commits, but GPU nondeterminism means small differences are not all due to the setting.
+
+### Is 100 epochs enough? No.
+
+The three categories where reconstruction is weakest (grid, screw, capsule), retrained with `--epochs 200`, which
+also stretches the cosine schedule to 200 epochs. Everything else is unchanged.
+
+| Input | Category | Best epoch, 100 → 200 cap | Best val loss | Image AUROC, 100 → 200 | Difference (paired 95% CI) | AUPRO@0.3, 100 → 200 |
+|---|---|---|---|---|---|---|
+| 128×128 | grid | 92–98 → 167–177 | −31% | 0.644 → 0.664 | +0.020 (−0.012 to +0.055) | 0.407 → 0.405 |
+| 128×128 | capsule | 98–100 → 182–188 | −28% | 0.739 → 0.781 | **+0.042 (+0.018 to +0.069)** | 0.769 → 0.776 |
+| 128×128 | screw | 97–100 → 188–192 | −32% | 0.689 → 0.720 | +0.030 (−0.010 to +0.073) | 0.795 → 0.840 |
+| 128×128 | **Mean** | | | 0.691 → 0.721 | **+0.031 (+0.011 to +0.050)** | |
+| 256×256 | grid | 92–98 → 156–179 | −30% | 0.672 → 0.659 | −0.012 (−0.055 to +0.028) | 0.733 → 0.739 |
+| 256×256 | capsule | 96–98 → 185–191 | −32% | 0.712 → 0.781 | **+0.069 (+0.037 to +0.106)** | 0.907 → 0.918 |
+| 256×256 | screw | 97–100 → 189–191 | −39% | 0.625 → 0.702 | **+0.078 (+0.012 to +0.142)** | 0.843 → 0.875 |
+| 256×256 | **Mean** | | | 0.669 → 0.714 | **+0.045 (+0.017 to +0.073)** | |
+
+Best epoch is the range over the 5 seeds; best validation loss is the change in its seed mean. Bold: the paired
+interval excludes zero. Full tables: [`results/epochs200/`](results/epochs200/) (`128px/summary.md`,
+`256px/summary.md`, and the paired comparisons `comparison_{128,256}px.md`, made with `compare.compare_runs` from the
+saved test scores).
+
+- **The decoders were still learning at epoch 100.** Validation loss kept falling well past it, by roughly a third,
+  in every category at both sizes. With the 200-epoch schedule, early stopping ended every run before the cap
+  (epoch 156–195); at 100 epochs, 11 of the 30 runs hit the cap.
+- **Lower loss helped detection on objects, not on grid.** Capsule and screw gained 0.03–0.08 image AUROC (3 of 4
+  intervals exclude zero), localization improved with them (screw AUPRO +0.03 to +0.05), and recall at the
+  validation threshold rose (at 256 px from 0.13 to 0.24 on capsule and 0.16 to 0.26 on screw). Grid did not move:
+  its weak image score is not a training-length problem.
+- **It does not change the comparison with PatchCore.** Even after the gain, capsule (0.781) and screw (0.702) at
+  256 px stay far below PatchCore (0.976 and 0.944).
+- **Not yet known:** whether the other 12 categories gain too (the headline tables are still at 100 epochs), and
+  whether 200 is itself enough. A best epoch at 78–96% of the cap is again partly what a cosine schedule
+  produces, since the learning rate is small by then. A 200-epoch rerun of the full benchmark is the next step; at
+  256 px these three categories took 4–6 min each for 5 seeds.
+
+### Does reusing the held-out images bias the threshold? Not measurably; their number matters more.
+
+By default (`--holdout shared`) the same held-out good images serve for early stopping *and* for the validation
+threshold and the label-free score selection. `--holdout split` gives each half of them, so the threshold is set on
+images the model was never selected on. All 15 categories, 100 epochs:
+
+| Input | Held-out images | Image AUROC | Recall @ val thr | FPR @ val thr |
+|---|---|---|---|---|
+| 128×128 | shared (headline) | 0.879 | 0.656 | 0.110 |
+| 128×128 | split | 0.879 | 0.682 | 0.142 |
+| 256×256 | shared (headline) | 0.852 | 0.603 | 0.090 |
+| 256×256 | split | 0.851 | 0.631 | 0.108 |
+
+- **Detection is unchanged.** The mean image AUROC differs by less than 0.001 at both sizes (paired 95% CI within
+  ±0.0003), and per category by at most 0.001.
+- **The threshold gets looser, not stricter.** With half the images (6–39 per category; toothbrush has 6), the 95th
+  percentile threshold falls in most categories (11 of 15 at 128 px, 12 of 15 at 256 px), so recall rises a little and the false-positive rate on good test images rises further
+  above the nominal 5% (toothbrush 128 px: 0.02 → 0.12; leather 128 px: 0.57 → 0.68). The likely reason, *not
+  tested separately*, is the smaller calibration set rather than the removal of reuse.
+- So the weak operating point comes from too few good images, not from reusing them. The published numbers keep the
+  `shared` default. Full tables: [`results/holdout_split/`](results/holdout_split/).
 
 ## What changed from the original Colab notebook
 
@@ -233,7 +298,8 @@ defect_detection/
   compare.py    paired bootstrap of the AUROC difference between two runs, from saved scores
 kaggle/         GPU job script and metadata (same experiments as the Colab notebook)
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
-results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark)
+results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark);
+                epochs200/ and holdout_split/ (follow-up experiments)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
@@ -242,8 +308,9 @@ tests/          unit tests on a synthetic MVTec-style folder
 - Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
   sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
 - Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
-- Whether 100 epochs is enough is untested (the late best epoch is an artifact of the cosine schedule; see above).
-  PatchCore is the stronger method on these features regardless.
+- The headline benchmark uses a 100-epoch cap, which is too short at least for capsule and screw (up to +0.08 image
+  AUROC at 200 epochs; see [follow-up experiments](#follow-up-experiments)). The other 12 categories have not been
+  rerun. PatchCore is the stronger method on these features regardless.
 - Pixel metrics are at input resolution (128 or 256 px), not MVTec's full resolution.
 - The validation threshold rests on a few dozen good images per category and fails outright on leather at 128 px.
   A deployment would need a much larger normal set to fix a reliable operating point.

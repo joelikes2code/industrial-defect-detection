@@ -1,0 +1,1683 @@
+{
+  "method": "reconstruction",
+  "img_size": 256,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epochs": 100,
+  "holdout": "split",
+  "device": "cuda",
+  "seconds_per_category": {
+    "carpet": 242.3,
+    "grid": 153.8,
+    "leather": 228.4,
+    "tile": 210.9,
+    "wood": 184.3,
+    "bottle": 157.0,
+    "cable": 277.2,
+    "capsule": 241.5,
+    "hazelnut": 271.6,
+    "metal_nut": 194.0,
+    "pill": 282.9,
+    "screw": 266.5,
+    "toothbrush": 70.3,
+    "transistor": 198.1,
+    "zipper": 238.1
+  },
+  "summary": {
+    "carpet": {
+      "image_auroc": {
+        "mean": 0.8928571428571429,
+        "std": 0.003134129083429649
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.8345826645264849,
+        "std": 0.0021893257088322934
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9468920545746388,
+        "std": 0.0028726116419556737
+      },
+      "pixel_auroc": {
+        "mean": 0.9796128666112726,
+        "std": 0.000527014214189164
+      },
+      "aupro_30": {
+        "mean": 0.9020230305457178,
+        "std": 0.0020525241389905873
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.3038122296948218,
+        "std": 0.001413905927520841
+      },
+      "val_threshold": {
+        "mean": 8.447399139404297,
+        "std": 0.8343469366539465
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.8224719101123595,
+        "std": 0.03117850994496989
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.14999999999999997,
+        "std": 0.05868455973269637
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9086677367576244,
+        "std": 0.004927795002571055
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9790197971236827,
+        "std": 0.0006118878012388619
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.889887640449438,
+        "std": 0.004185683727256924
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9792405596087835,
+        "std": 0.00059549164938953
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9100321027287318,
+        "std": 0.004390348923469647
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9794790059761354,
+        "std": 0.0005306041710379854
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.8928571428571429,
+        "std": 0.003134129083429649
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9796128666112726,
+        "std": 0.000527014214189164
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5134831460674156,
+        "std": 0.023675082287479866
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.9319735362241672,
+        "std": 0.008646768748302551
+      },
+      "saliency_aupro_30": {
+        "mean": 0.7950108791182361,
+        "std": 0.012364322685773354
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.2466252001508081,
+        "std": 0.0042154542053011
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.750765306122449,
+        "std": 0.07863083329462056
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.7011479591836735,
+        "std": 0.07982722298481194
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.7659438775510204,
+        "std": 0.07085972928159476
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.7182397959183674,
+        "std": 0.07383292771954336
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9100321027287318,
+        "std": 0.004390348923469647
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9794790059761354,
+        "std": 0.0005306041710379854
+      }
+    },
+    "grid": {
+      "image_auroc": {
+        "mean": 0.6705096073517126,
+        "std": 0.026501446910392714
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.5347953216374269,
+        "std": 0.02930848456196515
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.7971971595655807,
+        "std": 0.022854989506175576
+      },
+      "pixel_auroc": {
+        "mean": 0.9089260929517267,
+        "std": 0.0035932979097816507
+      },
+      "aupro_30": {
+        "mean": 0.7325304823611549,
+        "std": 0.009646465059532153
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.09012980396898604,
+        "std": 0.002172680919936436
+      },
+      "val_threshold": {
+        "mean": 8.745128726959228,
+        "std": 0.5212402393775762
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.16842105263157892,
+        "std": 0.07297064681784358
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.05714285714285714,
+        "std": 0.021295885499998
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.7097744360902256,
+        "std": 0.01650460463096441
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9106080251095783,
+        "std": 0.003113800965748459
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.6730158730158731,
+        "std": 0.025542605829771726
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9062242354307177,
+        "std": 0.0030623581886449645
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.7092731829573935,
+        "std": 0.015393087529397057
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9129084871243529,
+        "std": 0.00352097595736604
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.6705096073517126,
+        "std": 0.026501446910392714
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9089260929517267,
+        "std": 0.0035932979097816507
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.42740183792815367,
+        "std": 0.06172122690719288
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.5842201434859529,
+        "std": 0.00853028853161094
+      },
+      "saliency_aupro_30": {
+        "mean": 0.2020283948879314,
+        "std": 0.013777482835010877
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.025002998628979495,
+        "std": 0.001230719252062697
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9205621301775148,
+        "std": 0.018129602011661028
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.8680473372781066,
+        "std": 0.02118408274759796
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9171597633136095,
+        "std": 0.020038782816781196
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.8520710059171599,
+        "std": 0.02613470376339462
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.7099415204678363,
+        "std": 0.01577819809298728
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.911519913595394,
+        "std": 0.0032781450097014333
+      }
+    },
+    "leather": {
+      "image_auroc": {
+        "mean": 0.9955842391304348,
+        "std": 0.0014411143638313148
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.9858016304347826,
+        "std": 0.004865762113986408
+      },
+      "image_auroc_ci95_high": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "pixel_auroc": {
+        "mean": 0.9904802465943939,
+        "std": 0.0006169745453233924
+      },
+      "aupro_30": {
+        "mean": 0.9750858284727743,
+        "std": 0.001444887885060666
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.15288235877250572,
+        "std": 0.0014754623216485404
+      },
+      "val_threshold": {
+        "mean": 9.48874216079712,
+        "std": 1.6444341232548993
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.9804347826086957,
+        "std": 0.009094130723196462
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.125,
+        "std": 0.1269381000724369
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9981657608695652,
+        "std": 0.0010076356640075805
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.991240761604619,
+        "std": 0.0005790225577197915
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.9949728260869565,
+        "std": 0.001771522392718152
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9907194553661174,
+        "std": 0.0005717074666838807
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9985733695652174,
+        "std": 0.0007745756963989144
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9910078151474899,
+        "std": 0.0006217693481950318
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.9955842391304348,
+        "std": 0.0014411143638313148
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9904802465943939,
+        "std": 0.0006169745453233924
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5493206521739131,
+        "std": 0.04960599965911202
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.9422930743848223,
+        "std": 0.005335305365708743
+      },
+      "saliency_aupro_30": {
+        "mean": 0.904217651272025,
+        "std": 0.012504008665301117
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.10988519075237183,
+        "std": 0.002027078298817196
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.8744,
+        "std": 0.04682563400531802
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.84784,
+        "std": 0.05810445766032065
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.8744,
+        "std": 0.04799333287030606
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.8528,
+        "std": 0.05391845695121476
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9984375,
+        "std": 0.0010633475436480225
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9911244512996411,
+        "std": 0.000608371373565683
+      }
+    },
+    "tile": {
+      "image_auroc": {
+        "mean": 0.8857864357864358,
+        "std": 0.006272285925151367
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.8250937950937951,
+        "std": 0.009538821697741338
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.939549062049062,
+        "std": 0.00484696588239788
+      },
+      "pixel_auroc": {
+        "mean": 0.8796823711852297,
+        "std": 0.0017340337347790348
+      },
+      "aupro_30": {
+        "mean": 0.7081341170308135,
+        "std": 0.0018893383190545484
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.2423865455415158,
+        "std": 0.0019430533081619085
+      },
+      "val_threshold": {
+        "mean": 8.022001266479492,
+        "std": 0.9429917480250659
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.6880952380952381,
+        "std": 0.0750094476286827
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.048484848484848485,
+        "std": 0.027103854272724725
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9022366522366523,
+        "std": 0.006063396938662241
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.8759711932403464,
+        "std": 0.0012141428703878365
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.881168831168831,
+        "std": 0.008232699466433442
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.8777043417842727,
+        "std": 0.0012299947786797777
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.906998556998557,
+        "std": 0.0035474804527963755
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.8780866014075333,
+        "std": 0.0017617053184698793
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.8857864357864358,
+        "std": 0.006272285925151367
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.8796823711852297,
+        "std": 0.0017340337347790348
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.6015873015873016,
+        "std": 0.043148970473919704
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.7669936715295238,
+        "std": 0.0024186664462898812
+      },
+      "saliency_aupro_30": {
+        "mean": 0.5100075094588544,
+        "std": 0.007958372187220621
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.14838569881909294,
+        "std": 0.0021316770541110605
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.8937618147448015,
+        "std": 0.05251321141056686
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.8582230623818525,
+        "std": 0.060413909367875725
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9,
+        "std": 0.05227791612081244
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.8688090737240076,
+        "std": 0.054960384511243084
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.906998556998557,
+        "std": 0.0035474804527963755
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.8780866014075333,
+        "std": 0.0017617053184698793
+      }
+    },
+    "wood": {
+      "image_auroc": {
+        "mean": 0.9736842105263157,
+        "std": 0.004252350752119572
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.9338464912280701,
+        "std": 0.009716577913527286
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9989517543859648,
+        "std": 0.0007287172140724499
+      },
+      "pixel_auroc": {
+        "mean": 0.8975278500787255,
+        "std": 0.0017506994226432538
+      },
+      "aupro_30": {
+        "mean": 0.8619289946939939,
+        "std": 0.0024007540513268292
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.28246400968066304,
+        "std": 0.0044308266205147296
+      },
+      "val_threshold": {
+        "mean": 7.964096164703369,
+        "std": 0.5625194531229325
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.9466666666666667,
+        "std": 0.013944333775567917
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.09473684210526315,
+        "std": 0.04403473823863555
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9794736842105263,
+        "std": 0.0026750790670135296
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.8989884728720426,
+        "std": 0.0016157933804989443
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.9735087719298245,
+        "std": 0.004860314097261417
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.8973793384386056,
+        "std": 0.0016364277024561945
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9792982456140351,
+        "std": 0.002815229216821319
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.8991249842206559,
+        "std": 0.0017150867507612082
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.9736842105263157,
+        "std": 0.004252350752119572
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.8975278500787255,
+        "std": 0.0017506994226432538
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.38842105263157894,
+        "std": 0.0875665336456355
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.6182066753551798,
+        "std": 0.025911352576924708
+      },
+      "saliency_aupro_30": {
+        "mean": 0.3435834570112603,
+        "std": 0.0042781891121333945
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.123313106720216,
+        "std": 0.0011841855822910519
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.99936,
+        "std": 0.0014310835055998568
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9968,
+        "std": 0.0029933259094191795
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.99936,
+        "std": 0.0014310835055998568
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9968,
+        "std": 0.0037523326078587565
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9766666666666668,
+        "std": 0.005772169781179661
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.8983521565967593,
+        "std": 0.0023038664973245348
+      }
+    },
+    "bottle": {
+      "image_auroc": {
+        "mean": 0.9898412698412697,
+        "std": 0.0025960995609200107
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.9642857142857142,
+        "std": 0.008748177652797094
+      },
+      "image_auroc_ci95_high": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "pixel_auroc": {
+        "mean": 0.9772899583315038,
+        "std": 0.00023825135435438203
+      },
+      "aupro_30": {
+        "mean": 0.9390245979619263,
+        "std": 0.0006537669770878053
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.3876996834649689,
+        "std": 0.0016267421460708343
+      },
+      "val_threshold": {
+        "mean": 10.299895095825196,
+        "std": 3.503986921222249
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.9333333333333332,
+        "std": 0.05766953055423793
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.06,
+        "std": 0.022360679774997897
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9915873015873015,
+        "std": 0.003104382097715536
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9771125663968279,
+        "std": 0.00027193417669322737
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.9892063492063491,
+        "std": 0.0021443263628740075
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9772364239627569,
+        "std": 0.0002540226188196537
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9917460317460316,
+        "std": 0.0031546995102145585
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9772173122983352,
+        "std": 0.0002430846043847898
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.9898412698412697,
+        "std": 0.0025960995609200107
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9772899583315038,
+        "std": 0.00023825135435438203
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.9076190476190475,
+        "std": 0.018405170875077197
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.8189909128983957,
+        "std": 0.0023333134696110437
+      },
+      "saliency_aupro_30": {
+        "mean": 0.671569554781462,
+        "std": 0.001408540158006535
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.22571128940188814,
+        "std": 0.0016968661575343627
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.999546485260771,
+        "std": 0.001014089785714208
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.999092970521542,
+        "std": 0.0012420012641840717
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.999546485260771,
+        "std": 0.001014089785714208
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.999546485260771,
+        "std": 0.001014089785714208
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9898412698412697,
+        "std": 0.0025960995609200107
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9772899583315038,
+        "std": 0.00023825135435438203
+      }
+    },
+    "cable": {
+      "image_auroc": {
+        "mean": 0.789055472263868,
+        "std": 0.010235197947922083
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.7125459145427289,
+        "std": 0.010776790606790895
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.858858695652174,
+        "std": 0.008278953817355477
+      },
+      "pixel_auroc": {
+        "mean": 0.9186859923044469,
+        "std": 0.0007979609398090119
+      },
+      "aupro_30": {
+        "mean": 0.7881229636437235,
+        "std": 0.006866065082044784
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.22141992722680642,
+        "std": 0.005738737063763279
+      },
+      "val_threshold": {
+        "mean": 5.454170227050781,
+        "std": 0.4219336585143087
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.46739130434782605,
+        "std": 0.08661618179624579
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.11034482758620692,
+        "std": 0.0747568392713062
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.7971889055472264,
+        "std": 0.015274130563987858
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9284121446768069,
+        "std": 0.002016123492936394
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.794752623688156,
+        "std": 0.013333138175547717
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9297132806600075,
+        "std": 0.0022266347927748877
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.7887931034482758,
+        "std": 0.016942918141047814
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9170292606091938,
+        "std": 0.0004808650308688088
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.789055472263868,
+        "std": 0.010235197947922083
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9186859923044469,
+        "std": 0.0007979609398090119
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.43103448275862066,
+        "std": 0.014816953861800554
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.7935441244500793,
+        "std": 0.005294758420141095
+      },
+      "saliency_aupro_30": {
+        "mean": 0.4963061853229074,
+        "std": 0.013315379003595374
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.1538166175435854,
+        "std": 0.008323330433160352
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9504132231404959,
+        "std": 0.03283109211171638
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9454545454545455,
+        "std": 0.03657083157773054
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9475206611570247,
+        "std": 0.03145656916226158
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9392561983471074,
+        "std": 0.03639531865499508
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.7953148425787108,
+        "std": 0.013627543680016709
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9261238528216722,
+        "std": 0.005440824331874966
+      }
+    },
+    "capsule": {
+      "image_auroc": {
+        "mean": 0.711687275628241,
+        "std": 0.005249520183920824
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.5886378141204627,
+        "std": 0.007858391797620318
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.8358556043079377,
+        "std": 0.002362831265369275
+      },
+      "pixel_auroc": {
+        "mean": 0.9784016474250274,
+        "std": 0.0004648159076117088
+      },
+      "aupro_30": {
+        "mean": 0.9070707089837032,
+        "std": 0.0030527427623170027
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.12253109841321319,
+        "std": 0.0008484466623699797
+      },
+      "val_threshold": {
+        "mean": 14.216913986206055,
+        "std": 4.505975745905512
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.1211009174311927,
+        "std": 0.11773898882316021
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.034782608695652174,
+        "std": 0.04762804847871009
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.7293976864778621,
+        "std": 0.003954780872100615
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9768284809932665,
+        "std": 0.000555707351514514
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.6958915037893898,
+        "std": 0.0075134166273449305
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9774043142755577,
+        "std": 0.0005052711734532662
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.7408057439170324,
+        "std": 0.0027836212720172204
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.977947908486056,
+        "std": 0.0004781273177837916
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.711687275628241,
+        "std": 0.005249520183920824
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9784016474250274,
+        "std": 0.0004648159076117088
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5989629038691664,
+        "std": 0.016587496215254738
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.865461701780157,
+        "std": 0.002268727050715196
+      },
+      "saliency_aupro_30": {
+        "mean": 0.6151526995816946,
+        "std": 0.0021026300638147485
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.07487181306981715,
+        "std": 0.0006969031477715399
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9537190082644628,
+        "std": 0.02801092120674766
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.921694214876033,
+        "std": 0.041838205280315156
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9541322314049587,
+        "std": 0.02800330022409901
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9258264462809918,
+        "std": 0.04235789147918152
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.7313921021140807,
+        "std": 0.0077582511896854885
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9769981085413816,
+        "std": 0.0007625359705126614
+      }
+    },
+    "hazelnut": {
+      "image_auroc": {
+        "mean": 0.9743571428571428,
+        "std": 0.004886466107567748
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.9429196428571428,
+        "std": 0.009820781228666444
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9952160714285714,
+        "std": 0.0016093288704504374
+      },
+      "pixel_auroc": {
+        "mean": 0.9806919076579689,
+        "std": 0.0001882908381172559
+      },
+      "aupro_30": {
+        "mean": 0.9454942860313864,
+        "std": 0.0005906220058800305
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.31517470738549014,
+        "std": 0.001264960576059665
+      },
+      "val_threshold": {
+        "mean": 5.365750980377197,
+        "std": 0.458112474146773
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.9428571428571427,
+        "std": 0.017496355305594156
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.125,
+        "std": 0.035355339059327376
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.9925,
+        "std": 0.0021724151893922016
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9799632529330008,
+        "std": 0.00022790085460713398
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.9809285714285714,
+        "std": 0.004828698223187289
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.980360657245231,
+        "std": 0.00021093054670973628
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9911428571428571,
+        "std": 0.002712875573547551
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9800375441100082,
+        "std": 0.0002378113986616029
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.9743571428571428,
+        "std": 0.004886466107567748
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9806919076579689,
+        "std": 0.0001882908381172559
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.4732857142857143,
+        "std": 0.033626853943276504
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.8300928091928593,
+        "std": 0.0016860843212621651
+      },
+      "saliency_aupro_30": {
+        "mean": 0.6927241240911026,
+        "std": 0.0027913844581159714
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.15029096122849156,
+        "std": 0.0017531471026432275
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9893491124260356,
+        "std": 0.006330101197586283
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9864562787639711,
+        "std": 0.006936148268193559
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9910585141354371,
+        "std": 0.005492859585589865
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9882971729125576,
+        "std": 0.006743395873745227
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9882857142857142,
+        "std": 0.004310937679144664
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9801741046198718,
+        "std": 0.00034268653946894524
+      }
+    },
+    "metal_nut": {
+      "image_auroc": {
+        "mean": 0.9268817204301076,
+        "std": 0.0040540452303671195
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.8707673509286412,
+        "std": 0.0064765614712269754
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9680449657869012,
+        "std": 0.002430090495965357
+      },
+      "pixel_auroc": {
+        "mean": 0.9535032932851675,
+        "std": 0.0006007568306251508
+      },
+      "aupro_30": {
+        "mean": 0.9041171146123563,
+        "std": 0.002059803540882702
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.2804509999892592,
+        "std": 0.0014022668837304758
+      },
+      "val_threshold": {
+        "mean": 3.7769920349121096,
+        "std": 0.09255609699664809
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.8903225806451612,
+        "std": 0.03079101303930396
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.2636363636363636,
+        "std": 0.038030001206094344
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.938318670576735,
+        "std": 0.002328666519955371
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9510849297981624,
+        "std": 0.0008580881554302278
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.9293255131964809,
+        "std": 0.003811063282427768
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9544689474521928,
+        "std": 0.0007859403519834582
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.9365591397849464,
+        "std": 0.001671811473752436
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9499002388602718,
+        "std": 0.0006146513449499052
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.9268817204301076,
+        "std": 0.0040540452303671195
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9535032932851675,
+        "std": 0.0006007568306251508
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5277614858260019,
+        "std": 0.03456977880011641
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.6402992611396586,
+        "std": 0.0060790846560703155
+      },
+      "saliency_aupro_30": {
+        "mean": 0.5591407534599284,
+        "std": 0.00888244690536999
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.16543803035916463,
+        "std": 0.003956834188304022
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.9268817204301076,
+        "std": 0.0040540452303671195
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9535032932851675,
+        "std": 0.0006007568306251508
+      }
+    },
+    "pill": {
+      "image_auroc": {
+        "mean": 0.8346426623022369,
+        "std": 0.029417818642090306
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.7558524277141299,
+        "std": 0.033576911693213106
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9022572285870158,
+        "std": 0.02261569939249526
+      },
+      "pixel_auroc": {
+        "mean": 0.9558502229507327,
+        "std": 0.0026192760107105573
+      },
+      "aupro_30": {
+        "mean": 0.9324806868189339,
+        "std": 0.005612391624765618
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.16907990757578895,
+        "std": 0.005396312173434794
+      },
+      "val_threshold": {
+        "mean": 6.123929405212403,
+        "std": 0.8778946674687124
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.44964539007092197,
+        "std": 0.084155443825199
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.038461538461538464,
+        "std": 0.038461538461538464
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.8585379159847244,
+        "std": 0.025188399780446628
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9527423490667589,
+        "std": 0.0031397494233830602
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.8381342062193126,
+        "std": 0.0344275315634556
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.956043204441005,
+        "std": 0.002869296061804414
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.8566830332787779,
+        "std": 0.022974549772280566
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9522687122768136,
+        "std": 0.0026631525941938124
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.8346426623022369,
+        "std": 0.029417818642090306
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9558502229507327,
+        "std": 0.0026192760107105573
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.4831969448990726,
+        "std": 0.03599032103126281
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.6655285625332641,
+        "std": 0.007553622094761848
+      },
+      "saliency_aupro_30": {
+        "mean": 0.6508623098372022,
+        "std": 0.010841313337159458
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.09361697810227089,
+        "std": 0.0072840094320308045
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9997256515775035,
+        "std": 0.0006134617222221452
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9994513031550069,
+        "std": 0.000751334098086624
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9994513031550069,
+        "std": 0.000751334098086624
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9994513031550069,
+        "std": 0.000751334098086624
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.8384069830878342,
+        "std": 0.031637766128658436
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9552820494010017,
+        "std": 0.0026880450175452704
+      }
+    },
+    "screw": {
+      "image_auroc": {
+        "mean": 0.6246361959417912,
+        "std": 0.021057386693528725
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.5179360524697685,
+        "std": 0.02231303671093367
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.7202910432465669,
+        "std": 0.019490773031854855
+      },
+      "pixel_auroc": {
+        "mean": 0.9552693133873129,
+        "std": 0.0007392755134084443
+      },
+      "aupro_30": {
+        "mean": 0.8429591536694545,
+        "std": 0.002017377393636849
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.03895644773004888,
+        "std": 0.00039863222888678745
+      },
+      "val_threshold": {
+        "mean": 5.2241644859313965,
+        "std": 0.29406907511430613
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.15126050420168066,
+        "std": 0.03565244274890156
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.12682926829268293,
+        "std": 0.020406342110587204
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.6145931543349047,
+        "std": 0.019055552122847885
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9553616937827691,
+        "std": 0.0008033142399830204
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.6065997130559542,
+        "std": 0.016345867803712347
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9543096739200386,
+        "std": 0.0008771043162531611
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.6320147571223612,
+        "std": 0.020598534280777042
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9562083244689168,
+        "std": 0.0006666300270905774
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.6246361959417912,
+        "std": 0.021057386693528725
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9552693133873129,
+        "std": 0.0007392755134084443
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.4206189792990367,
+        "std": 0.05227272484643911
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.6300786208128993,
+        "std": 0.02158848606677228
+      },
+      "saliency_aupro_30": {
+        "mean": 0.4024647753847835,
+        "std": 0.031735872492987274
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.02062637818397354,
+        "std": 0.0012157945484002192
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.8888671875,
+        "std": 0.052831038432214934
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.8744140625,
+        "std": 0.05739994798186069
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.8953125,
+        "std": 0.044791122551503755
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.8798828125,
+        "std": 0.04513367190738806
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.6271367083418734,
+        "std": 0.014485904661482942
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9560009451100815,
+        "std": 0.0007123602909187915
+      }
+    },
+    "toothbrush": {
+      "image_auroc": {
+        "mean": 0.8933333333333333,
+        "std": 0.019700692473885686
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.7772222222222223,
+        "std": 0.027315599486532262
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.975013888888889,
+        "std": 0.010595729471097822
+      },
+      "pixel_auroc": {
+        "mean": 0.9757658461863278,
+        "std": 0.0008184712311973074
+      },
+      "aupro_30": {
+        "mean": 0.8325698296450426,
+        "std": 0.005200954866807223
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.20873550584818606,
+        "std": 0.0012638365819843192
+      },
+      "val_threshold": {
+        "mean": 3.261026477813721,
+        "std": 0.19951943030837493
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.8,
+        "std": 0.08164965809277262
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.11666666666666665,
+        "std": 0.11180339887498948
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.8905555555555557,
+        "std": 0.013971973711065871
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.97318555980308,
+        "std": 0.0010934576029471724
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.8950000000000001,
+        "std": 0.024485445412265557
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.975075853917426,
+        "std": 0.0008904874859723703
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.8894444444444446,
+        "std": 0.012638125740085911
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.974068702270493,
+        "std": 0.0009821281906985772
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.8933333333333333,
+        "std": 0.019700692473885686
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9757658461863278,
+        "std": 0.0008184712311973074
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.513888888888889,
+        "std": 0.07543597563333487
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.8728535925320786,
+        "std": 0.0016720536698155602
+      },
+      "saliency_aupro_30": {
+        "mean": 0.4289649983176873,
+        "std": 0.006644040397561679
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.10136669669823133,
+        "std": 0.0017204406219712052
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9833333333333334,
+        "std": 0.024845199749997618
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9777777777777779,
+        "std": 0.03621779114001468
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9833333333333334,
+        "std": 0.024845199749997618
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9777777777777779,
+        "std": 0.03621779114001468
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.8894444444444446,
+        "std": 0.01705564603667637
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9751222438859608,
+        "std": 0.0011982275136095276
+      }
+    },
+    "transistor": {
+      "image_auroc": {
+        "mean": 0.7803333333333334,
+        "std": 0.01796360131549972
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.6765541666666667,
+        "std": 0.020199280349787314
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.8680937500000001,
+        "std": 0.013846177599416499
+      },
+      "pixel_auroc": {
+        "mean": 0.8321527466111638,
+        "std": 0.002167022566036368
+      },
+      "aupro_30": {
+        "mean": 0.684315404325867,
+        "std": 0.003805899390746263
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.15442860780099624,
+        "std": 0.00118609663307793
+      },
+      "val_threshold": {
+        "mean": 5.540556716918945,
+        "std": 0.37131707162357824
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.5450000000000002,
+        "std": 0.08732124598286489
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.15666666666666668,
+        "std": 0.0383695481107378
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.8023333333333333,
+        "std": 0.01295558652559671
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.834518986135261,
+        "std": 0.0024504240376460188
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.7840833333333335,
+        "std": 0.016714514650446755
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.8382460494110718,
+        "std": 0.0025249431494789366
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.7949166666666667,
+        "std": 0.013576557614751444
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.8282428254034968,
+        "std": 0.002032090400648087
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.7803333333333334,
+        "std": 0.01796360131549972
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.8321527466111638,
+        "std": 0.002167022566036368
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5938333333333334,
+        "std": 0.0169055792894273
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.628773394366408,
+        "std": 0.029601545152112024
+      },
+      "saliency_aupro_30": {
+        "mean": 0.505617449403088,
+        "std": 0.00694132971202027
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.10259865664744665,
+        "std": 0.0020041458369643005
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9351473922902495,
+        "std": 0.03913125325371512
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9251700680272108,
+        "std": 0.04109879582855296
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9319727891156463,
+        "std": 0.040753289695264025
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9201814058956916,
+        "std": 0.04673072738066142
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.7993333333333335,
+        "std": 0.014220486005134385
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.8353240604547478,
+        "std": 0.0025091081428951223
+      }
+    },
+    "zipper": {
+      "image_auroc": {
+        "mean": 0.829096638655462,
+        "std": 0.01731142949464959
+      },
+      "image_auroc_ci95_low": {
+        "mean": 0.7293448004201681,
+        "std": 0.021632078082557325
+      },
+      "image_auroc_ci95_high": {
+        "mean": 0.9063222163865545,
+        "std": 0.013968904431971596
+      },
+      "pixel_auroc": {
+        "mean": 0.9712123381848139,
+        "std": 0.0007307453398172173
+      },
+      "aupro_30": {
+        "mean": 0.898432612539542,
+        "std": 0.0017231352461005048
+      },
+      "iou_top_percent_defects": {
+        "mean": 0.31043542121609335,
+        "std": 0.003902912774356882
+      },
+      "val_threshold": {
+        "mean": 8.250637340545655,
+        "std": 1.3149563103906001
+      },
+      "defect_recall_at_val_threshold": {
+        "mean": 0.5630252100840336,
+        "std": 0.16932303932445278
+      },
+      "good_false_positive_rate_at_val_threshold": {
+        "mean": 0.10625,
+        "std": 0.08149003006503311
+      },
+      "image_auroc_raw_topk": {
+        "mean": 0.857563025210084,
+        "std": 0.009326361778703322
+      },
+      "pixel_auroc_raw_topk": {
+        "mean": 0.9709829189474506,
+        "std": 0.0007167758478701577
+      },
+      "image_auroc_raw_smoothmax": {
+        "mean": 0.8315126050420167,
+        "std": 0.01580175516902671
+      },
+      "pixel_auroc_raw_smoothmax": {
+        "mean": 0.9711848544167413,
+        "std": 0.0007379164543536487
+      },
+      "image_auroc_std_topk": {
+        "mean": 0.8557247899159665,
+        "std": 0.009235338084173653
+      },
+      "pixel_auroc_std_topk": {
+        "mean": 0.9709433737788146,
+        "std": 0.0007132786164043482
+      },
+      "image_auroc_std_smoothmax": {
+        "mean": 0.829096638655462,
+        "std": 0.01731142949464959
+      },
+      "pixel_auroc_std_smoothmax": {
+        "mean": 0.9712123381848139,
+        "std": 0.0007307453398172173
+      },
+      "image_auroc_normalized_maps": {
+        "mean": 0.5495273109243698,
+        "std": 0.022407459026872193
+      },
+      "saliency_pixel_auroc": {
+        "mean": 0.7266378345873389,
+        "std": 0.008104027637380506
+      },
+      "saliency_aupro_30": {
+        "mean": 0.47749116885495724,
+        "std": 0.010349496047595389
+      },
+      "saliency_iou_top_percent_defects": {
+        "mean": 0.1664498819896451,
+        "std": 0.0055836739396884355
+      },
+      "synthetic_val_auroc_raw_topk": {
+        "mean": 0.9684027777777778,
+        "std": 0.04140179119365738
+      },
+      "synthetic_val_auroc_raw_smoothmax": {
+        "mean": 0.9604166666666666,
+        "std": 0.046477870207029495
+      },
+      "synthetic_val_auroc_std_topk": {
+        "mean": 0.9684027777777778,
+        "std": 0.04140179119365738
+      },
+      "synthetic_val_auroc_std_smoothmax": {
+        "mean": 0.9604166666666666,
+        "std": 0.046477870207029495
+      },
+      "image_auroc_val_selected": {
+        "mean": 0.8542016806722689,
+        "std": 0.004360350927522163
+      },
+      "pixel_auroc_val_selected": {
+        "mean": 0.9710333522897774,
+        "std": 0.0007679835792539744
+      }
+    }
+  }
+}
