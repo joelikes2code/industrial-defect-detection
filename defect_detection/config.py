@@ -12,7 +12,14 @@ class Config:
     epochs: int = 100
     batch_size: int = 16
     lr: float = 1e-3
-    val_split: float = 0.2  # share of the (all-good) train set held out for early stopping + thresholds
+    val_split: float = 0.2  # share of the (all-good) train set held out (see `holdout`)
+    # How the held-out good images are used. "shared" (the published results): the same images pick the best
+    # epoch AND set the decision threshold and the CutPaste score selection. Picking the epoch with the lowest
+    # loss on them biases their anomaly scores low, so the threshold comes out too low and the false-positive
+    # rate on new good images too high. "split": a random half picks the epoch, the other half (never seen by
+    # training or early stopping) sets the threshold and the selection. The training images are the same either
+    # way, so comparing the two isolates the bias; the price is half as many images behind each decision.
+    holdout: str = "shared"
     early_stop_patience: int = 6
     # Patience resets only on a relative val-loss improvement larger than this. Otherwise the vanishing
     # improvements of a decaying LR keep every run going to the cap. The best weights are still kept.

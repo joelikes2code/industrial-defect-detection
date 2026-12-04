@@ -54,6 +54,22 @@ def split_indices(n: int, val_split: float, seed: int) -> tuple[torch.Tensor, to
     return perm[n_val:], perm[:n_val]
 
 
+HOLDOUTS = ("shared", "split")
+
+
+def split_holdout(val_idx: torch.Tensor, holdout: str) -> tuple[torch.Tensor, torch.Tensor]:
+    """Held-out indices -> (early-stopping indices, calibration indices) for cfg.holdout. val_idx is already a
+    random permutation (split_indices), so taking halves in order is a random split."""
+    if holdout == "shared":
+        return val_idx, val_idx
+    if holdout != "split":
+        raise ValueError(f"unknown holdout {holdout!r}; expected one of {HOLDOUTS}")
+    if len(val_idx) < 2:
+        raise ValueError(f"holdout='split' needs at least 2 held-out images, got {len(val_idx)}; raise val_split")
+    n_stop = len(val_idx) // 2
+    return val_idx[:n_stop], val_idx[n_stop:]
+
+
 def _reconstruction_loss(model: FeatureReconstructor, feats: Features) -> torch.Tensor:
     r2, r3 = model(feats.f2, feats.f3)
     return F.mse_loss(r2, feats.f2) + F.mse_loss(r3, feats.f3)

@@ -204,7 +204,10 @@ python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4           
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method patchcore # results/patchcore_128px/
 ```
 `--resume` skips categories already in the run's `summary.json`. Once both methods have run at a size,
-`python -m defect_detection.compare --img-size 128 256` writes the paired comparison from the saved test scores. The committed results were produced with
+`python -m defect_detection.compare --img-size 128 256` writes the paired comparison from the saved test scores.
+`--epochs N` sets the epoch cap and the cosine-schedule length together. `--holdout split` uses one half of the
+held-out good images for early stopping and the other half for the threshold and score selection (default `shared`,
+as in the published results; see `Config.holdout`). Use a separate `--out` for each setting. The committed results were produced with
 [`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb), which copies MVTec AD from Google Drive to
 the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job.
 

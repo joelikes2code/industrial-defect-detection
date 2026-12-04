@@ -19,7 +19,7 @@ from defect_detection.evaluate import (compute_level_maps, evaluate, headline_me
 from defect_detection.model import FrozenResNet18Features
 from defect_detection.patchcore import PatchCore
 from defect_detection.synthetic import CutPasteSet
-from defect_detection.train import extract_features, split_indices, train_decoders
+from defect_detection.train import HOLDOUTS, extract_features, split_holdout, split_indices, train_decoders
 from defect_detection.visualize import plot_examples, plot_roc
 
 
@@ -34,10 +34,12 @@ def parse_args() -> tuple[Config, list[int], Path, str]:
     p.add_argument("--img-size", type=int, default=defaults.img_size)
     p.add_argument("--epochs", type=int, default=defaults.epochs)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    p.add_argument("--holdout", choices=HOLDOUTS, default=defaults.holdout)
     p.add_argument("--method", choices=METHODS, default="reconstruction")
     p.add_argument("--out", default="results")
     a = p.parse_args()
-    cfg = Config(data_root=a.data_root, category=a.category, img_size=a.img_size, epochs=a.epochs)
+    cfg = Config(data_root=a.data_root, category=a.category, img_size=a.img_size, epochs=a.epochs,
+                 holdout=a.holdout)
     return cfg, a.seeds, Path(a.out) / a.category, a.method
 
 
@@ -80,23 +82,26 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
     for seed in seeds:
         t0 = time.time()
         tr_idx, va_idx = split_indices(len(train_feats), cfg.val_split, seed)
-        train_part, val_part = train_feats.subset(tr_idx), train_feats.subset(va_idx)
+        stop_idx, cal_idx = split_holdout(va_idx, cfg.holdout)
+        # stop_part picks the best epoch; val_part (calibration) sets the threshold and the score selection.
+        # With holdout="shared" they are the same images.
+        train_part, stop_part, val_part = (train_feats.subset(i) for i in (tr_idx, stop_idx, cal_idx))
         if method == "patchcore":
             pc = PatchCore(cfg.patchcore_coreset_ratio, seed, device).fit(train_part)
             maps, scores = PatchCore.maps_and_scores(pc.patch_scores(test_feats), cfg.img_size, cfg.smooth_sigma)
             _, val_scores = PatchCore.maps_and_scores(pc.patch_scores(val_part), cfg.img_size, cfg.smooth_sigma)
             per_seed[seed] = headline_metrics(maps, scores.numpy(), val_scores.numpy(), labels, masks, cfg)
             sal, map_title, note = None, "PatchCore nearest-patch distance", f"bank {len(pc.bank)} patches"
-            training[seed] = {"memory_bank_size": len(pc.bank)}
+            training[seed] = {"memory_bank_size": len(pc.bank), "n_calibration": len(cal_idx)}
         else:
-            result = train_decoders(train_part, val_part, cfg, seed, device)
+            result = train_decoders(train_part, stop_part, cfg, seed, device)
             stats = level_stats(result.model, train_part, cfg, device)
             test_lm = compute_level_maps(result.model, test_feats, cfg, device)
             val_lm = compute_level_maps(result.model, val_part, cfg, device)
             sal = saliency_maps(encoder, result.model, test_set, stats, cfg, device)
             per_seed[seed] = evaluate(test_lm, val_lm, stats, labels, masks, cfg, saliency=sal)
             # Label-free choice of score method: good validation images vs. their CutPaste twins.
-            synth = extract_features(encoder, CutPasteSet(train_set, va_idx.tolist(), seed), device)
+            synth = extract_features(encoder, CutPasteSet(train_set, cal_idx.tolist(), seed), device)
             selection, chosen = synthetic_selection(val_lm, compute_level_maps(result.model, synth, cfg, device),
                                                     stats, cfg)
             per_seed[seed].update(selection)
@@ -108,7 +113,8 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
             note = f"best epoch {result.best_epoch}/{len(result.val_loss)} | val-selected {chosen}"
             training[seed] = {"best_epoch": result.best_epoch, "epochs_run": len(result.val_loss),
                               "best_val_loss": result.best_val_loss, "level_stats": asdict(stats),
-                              "selected_method": chosen,
+                              "selected_method": chosen, "holdout": cfg.holdout,
+                              "n_early_stopping": len(stop_idx), "n_calibration": len(cal_idx),
                               "train_loss": result.train_loss, "val_loss": result.val_loss}
         scores_by_seed[seed] = scores.numpy()
         m = per_seed[seed]
