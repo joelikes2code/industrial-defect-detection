@@ -209,7 +209,8 @@ python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method p
 held-out good images for early stopping and the other half for the threshold and score selection (default `shared`,
 as in the published results; see `Config.holdout`). Use a separate `--out` for each setting. The committed results were produced with
 [`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb), which copies MVTec AD from Google Drive to
-the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job.
+the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job, which clones this repo
+at a pinned commit (`kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4`).
 
 Or open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge above. It clones
 this repo and reads the dataset from your Google Drive.
@@ -230,7 +231,7 @@ defect_detection/
   run.py        multi-seed CLI for one category
   benchmark.py  all 15 categories, one shared encoder, summary tables
   compare.py    paired bootstrap of the AUROC difference between two runs, from saved scores
-kaggle/         GPU job script and metadata for the full benchmark
+kaggle/         GPU job script and metadata (same experiments as the Colab notebook)
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark)
 tests/          unit tests on a synthetic MVTec-style folder
