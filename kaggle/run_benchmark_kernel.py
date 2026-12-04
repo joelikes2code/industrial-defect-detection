@@ -1,11 +1,12 @@
-"""Kaggle GPU job: run the full MVTec AD benchmark for the (method, img_size) pairs in JOBS.
+"""Kaggle GPU job: the same experiments as notebooks/colab_benchmark.ipynb, chosen with RUN below.
 
-Attached inputs (see kernel-metadata.json): the MVTec AD dataset and this repo's code, uploaded as a
-private Kaggle dataset. Results land in /kaggle/working/results, downloadable with
-`kaggle kernels output`.
+The code is cloned from the public GitHub repo at REF (a pinned commit, so a run is reproducible and records exactly
+what it ran); the MVTec AD dataset is attached as a Kaggle input (see kernel-metadata.json). Results land in
+/kaggle/working/results, downloadable with `kaggle kernels output`.
+
+Push and run (from the repo root):
+    kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4
 """
-import os
-import shutil
 import subprocess
 import sys
 import time
@@ -13,46 +14,51 @@ from pathlib import Path
 
 import torch
 
+RUN = "followups"  # "followups" or "benchmark", as in the Colab notebook
+REPO = "https://github.com/joelikes2code/industrial-defect-detection.git"
+REF = "d77b6b3e5554076a6d59f1e53e10423abc3d1db6"  # main after PR #3 (--holdout, --epochs)
+
 INPUT = Path("/kaggle/input")
 WORK = Path("/kaggle/working")
+CODE = Path("/kaggle/tmp/idd")  # outside WORK, so the downloadable output is results only
+OUT = WORK / "results"
+SEEDS = ["0", "1", "2", "3", "4"]
 
-
-def find_one(pattern: str, what: str) -> Path:
-    # Kaggle has mounted datasets both as /kaggle/input/<slug> and /kaggle/input/datasets/<owner>/<slug>.
-    hits = sorted(INPUT.glob(pattern))
-    if not hits:
-        raise FileNotFoundError(f"Could not find {what} under {INPUT} (pattern {pattern}). Inputs: "
-                                f"{[str(p) for p in INPUT.rglob('*') if p.is_dir()][:30]}")
-    return hits[0]
-
-
-# Kaggle may unpack the uploaded package flat (no defect_detection/ folder), so locate it by its files.
-code_pkg = next((p.parent for p in sorted(INPUT.rglob("benchmark.py")) if (p.parent / "scoring.py").exists()), None)
-if code_pkg is None:
-    raise FileNotFoundError(f"defect_detection package (benchmark.py + scoring.py) not found under {INPUT}")
-data_root = find_one("**/bottle/train", "MVTec AD (bottle/train)").parent.parent
-shutil.copytree(code_pkg, WORK / "defect_detection", dirs_exist_ok=True)
-print(f"code: {code_pkg}\ndata: {data_root}")
-
-if torch.cuda.is_available():
-    try:  # some Kaggle GPU types are not supported by every torch build; fail loudly rather than silently slow
-        torch.ones(2, device="cuda").sum().item()
-        print("GPU:", torch.cuda.get_device_name(0), "| torch", torch.__version__)
-    except Exception as e:
-        print(f"WARNING: CUDA present but unusable ({e}); falling back to CPU")
-        os.environ["CUDA_VISIBLE_DEVICES"] = ""  # inherited by the benchmark subprocesses
+if RUN == "followups":
+    long = ["--categories", "grid", "screw", "capsule", "--epochs", "200"]
+    JOBS = [(OUT / "epochs200", ["--method", "reconstruction", "--img-size", s, *long]) for s in ("256", "128")]
+    JOBS += [(OUT / "holdout_split", ["--method", "reconstruction", "--img-size", s, "--holdout", "split"])
+             for s in ("256", "128")]
+elif RUN == "benchmark":
+    JOBS = [(OUT, ["--method", m, "--img-size", s])
+            for m, s in [("reconstruction", "128"), ("patchcore", "128"), ("reconstruction", "256"),
+                         ("patchcore", "256")]]
 else:
-    print("WARNING: no GPU attached; running on CPU")
+    raise ValueError(f"RUN must be 'followups' or 'benchmark', not {RUN!r}")
 
-# (method, img_size) pairs to run; edit before `kaggle kernels push`. Results land in results/<img_size>px/
-# for the reconstruction model and in results/<method>_<img_size>px/ otherwise.
-JOBS = [("reconstruction", 128), ("patchcore", 128), ("reconstruction", 256), ("patchcore", 256)]
+# Kaggle has mounted datasets both as /kaggle/input/<slug> and /kaggle/input/datasets/<owner>/<slug>.
+hits = sorted(INPUT.glob("**/bottle/train"))
+if not hits:
+    raise FileNotFoundError(f"MVTec AD (bottle/train) not found under {INPUT}")
+data_root = hits[0].parent.parent
 
-for method, img_size in JOBS:
+if not CODE.exists():
+    CODE.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "clone", "-q", REPO, str(CODE)], check=True)
+subprocess.run(["git", "checkout", "-q", REF], cwd=CODE, check=True)
+print(f"code: {REPO} @ {REF}\ndata: {data_root}\nrun: {RUN}")
+
+if not torch.cuda.is_available():
+    raise SystemExit("No GPU attached: push with --accelerator NvidiaTeslaT4")
+try:  # some Kaggle GPU types are not supported by every torch build; fail loudly instead of running for days on CPU
+    torch.ones(2, device="cuda").sum().item()
+except Exception as e:
+    raise SystemExit(f"CUDA present but unusable ({e})")
+print("GPU:", torch.cuda.get_device_name(0), "| torch", torch.__version__)
+
+for out, args in JOBS:
     t0 = time.time()
-    subprocess.run([sys.executable, "-m", "defect_detection.benchmark", "--data-root", str(data_root),
-                    "--method", method, "--img-size", str(img_size), "--seeds", "0", "1", "2", "3", "4",
-                    "--out", str(WORK / "results")], cwd=WORK, check=True)
-    print(f"== {method} {img_size}px done in {(time.time() - t0) / 60:.1f} min ==")
-
-shutil.rmtree(WORK / "defect_detection")  # keep the downloadable output to results only
+    print(f"== {' '.join(args)} -> {out} ==", flush=True)
+    subprocess.run([sys.executable, "-m", "defect_detection.benchmark", "--data-root", str(data_root), *args,
+                    "--seeds", *SEEDS, "--out", str(out), "--resume"], cwd=CODE, check=True)
+    print(f"== done in {(time.time() - t0) / 60:.1f} min ==", flush=True)

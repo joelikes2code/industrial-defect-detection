@@ -7,7 +7,7 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": ["ipythonx/mvtec-ad", "joelikes2code/defect-detection-code"],
+  "dataset_sources": ["ipythonx/mvtec-ad"],
   "competition_sources": [],
   "kernel_sources": []
 }
