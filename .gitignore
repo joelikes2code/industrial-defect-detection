@@ -13,8 +13,9 @@ checkpoints/
 *.pt
 *.pth
 results/**/cache/
-# Benchmark example grids are ~1.2 MB each (30 of them); metrics, summaries and ROC curves are committed.
+# Benchmark example grids are ~1.2 MB each; metrics, summaries and ROC curves are committed.
 results/*px/*/examples.png
+results/*/*px/*/examples.png
 
 # OS / editor
 .DS_Store
