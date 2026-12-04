@@ -15,6 +15,7 @@ import torch
 
 from defect_detection.config import Config
 from defect_detection.model import FrozenResNet18Features
+from defect_detection.evaluate import THRESHOLD_RULES
 from defect_detection.run import METHODS, run_category
 from defect_detection.scoring import SCORE_METHODS
 from defect_detection.train import HOLDOUTS
@@ -60,8 +61,10 @@ def _table(summaries: dict[str, dict], metrics: list[tuple[str, str]]) -> list[s
 
 
 def markdown_table(summaries: dict[str, dict], seeds: list[int], img_size: int,
-                   method: str = "reconstruction", epochs: int = Config.epochs, holdout: str = Config.holdout) -> str:
+                   method: str = "reconstruction", epochs: int = Config.epochs, holdout: str = Config.holdout,
+                   threshold_rule: str = Config.threshold_rule) -> str:
     holdout_note = "" if holdout == Config.holdout else f" Held-out images: `{holdout}`."
+    holdout_note += f" Threshold rule: `{threshold_rule}`."
     if method == "patchcore":
         head = f"PatchCore baseline (same ResNet18 layer2+layer3 features), MVTec AD, {img_size}×{img_size}"
         lines = [f"{head}, mean ± std over seeds {seeds}.{holdout_note}", ""]
@@ -86,6 +89,8 @@ def main() -> None:
     p.add_argument("--method", choices=METHODS, default="reconstruction")
     p.add_argument("--epochs", type=int, default=Config.epochs, help="cap and cosine-schedule length")
     p.add_argument("--holdout", choices=HOLDOUTS, default=Config.holdout, help="see Config.holdout")
+    p.add_argument("--threshold-rule", choices=THRESHOLD_RULES, default=Config.threshold_rule,
+                   help="see Config.threshold_rule")
     p.add_argument("--out", default="results")
     p.add_argument("--resume", action="store_true",
                    help="keep categories already in this run's summary.json (same seeds) and skip them")
@@ -98,9 +103,11 @@ def main() -> None:
     summaries, timings = {}, {}
     if a.resume and (out_root / "summary.json").exists():
         prev = json.loads((out_root / "summary.json").read_text())
-        # Runs made before these settings existed used the defaults.
-        settings = {"method": a.method, "seeds": a.seeds, "epochs": a.epochs, "holdout": a.holdout}
-        old = {"epochs": Config.epochs, "holdout": Config.holdout} | {k: prev[k] for k in settings if k in prev}
+        settings = {"method": a.method, "seeds": a.seeds, "epochs": a.epochs, "holdout": a.holdout,
+                    "threshold_rule": a.threshold_rule}
+        # Runs made before a setting existed used that setting's default AT THE TIME, not today's.
+        legacy = {"epochs": 100, "holdout": "shared", "threshold_rule": "percentile"}
+        old = legacy | {k: prev[k] for k in settings if k in prev}
         if old != settings:
             raise SystemExit(f"--resume: {out_root}/summary.json was made with {old}, this run is {settings}; "
                              f"not mixing them. Use another --out.")
@@ -110,19 +117,22 @@ def main() -> None:
         if cat in summaries:
             continue
         t0 = time.time()
-        cfg = Config(data_root=a.data_root, category=cat, img_size=a.img_size, epochs=a.epochs, holdout=a.holdout)
+        cfg = Config(data_root=a.data_root, category=cat, img_size=a.img_size, epochs=a.epochs, holdout=a.holdout,
+                     threshold_rule=a.threshold_rule)
         summaries[cat] = run_category(cfg, a.seeds, out_root / cat, encoder=encoder, method=a.method)
         timings[cat] = round(time.time() - t0, 1)
         # Rewrite the summary after every category, so a run cut short still leaves usable results.
         out_root.mkdir(parents=True, exist_ok=True)
         (out_root / "summary.json").write_text(json.dumps(
             {"method": a.method, "img_size": a.img_size, "seeds": a.seeds, "epochs": a.epochs,
-             "holdout": a.holdout, "device": str(device),
+             "holdout": a.holdout, "threshold_rule": a.threshold_rule, "device": str(device),
              "seconds_per_category": timings, "summary": summaries}, indent=2))
         (out_root / "summary.md").write_text(markdown_table(summaries, a.seeds, a.img_size, a.method,
-                                                            a.epochs, a.holdout), encoding="utf-8")
+                                                            a.epochs, a.holdout, a.threshold_rule),
+                                       encoding="utf-8")
 
-    print("\n" + markdown_table(summaries, a.seeds, a.img_size, a.method, a.epochs, a.holdout))
+    print("\n" + markdown_table(summaries, a.seeds, a.img_size, a.method, a.epochs, a.holdout,
+                                    a.threshold_rule))
     print(f"total {sum(timings.values()) / 60:.1f} min -> {out_root}")
 
 

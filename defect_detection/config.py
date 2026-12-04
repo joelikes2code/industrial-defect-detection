@@ -8,8 +8,10 @@ class Config:
 
     img_size: int = 128
     # An upper bound: early stopping on validation loss decides. With a cap of 20 every run ended at the
-    # cap, partly because the cosine schedule drives the LR to zero exactly at the last epoch.
-    epochs: int = 100
+    # cap, partly because the cosine schedule drives the LR to zero exactly at the last epoch. 100 was still too
+    # short: on grid/screw/capsule a 200-epoch schedule cut the best validation loss by a further 28-39% and raised
+    # image AUROC on screw and capsule (results/epochs200), so 200 is the default from that experiment on.
+    epochs: int = 200
     batch_size: int = 16
     lr: float = 1e-3
     val_split: float = 0.2  # share of the (all-good) train set held out (see `holdout`)
@@ -42,8 +44,17 @@ class Config:
     # "*_smoothmax": Gaussian sigma in pixels at 256 px input (PatchCore's value), scaled with img_size.
     smooth_sigma_at_256: float = 4.0
 
-    # Image-level decision threshold: this percentile of the anomaly scores of the held-out GOOD
-    # validation images. Chosen without ever looking at test labels.
+    # Image-level decision threshold, set on the anomaly scores of the held-out GOOD validation images, never on
+    # test labels. Target: flag at most (100 - val_threshold_percentile)% = 5% of good images.
+    # "conformal" (default): split-conformal quantile, the ceil((n+1)*0.95)-th smallest of the n calibration scores.
+    #   If good test images are exchangeable with the calibration images, P(a new good image scores above it) <= 5%,
+    #   whatever n. With n < 19 that order statistic does not exist; the largest score is used, which bounds the
+    #   false-positive rate by 1/(n+1) instead, and metrics.json records n so this is visible.
+    # "percentile": the plain 95th percentile with linear interpolation (results before the 200-epoch rerun). It sits
+    #   below the conformal quantile, so with a few dozen images it flags more than 5% of good images on average.
+    # Neither rule can fix a shift between validation and test good images (leather at 128 px): the guarantee
+    # assumes there is none.
+    threshold_rule: str = "conformal"
     val_threshold_percentile: float = 95.0
 
     # Localization IoU: per defective test image, binarize its top x% pixels and compare to the mask.

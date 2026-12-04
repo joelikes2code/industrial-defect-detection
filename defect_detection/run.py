@@ -14,8 +14,8 @@ import torch
 
 from defect_detection.config import Config
 from defect_detection.data import MVTecCategory
-from defect_detection.evaluate import (compute_level_maps, evaluate, headline_metrics, level_stats, maps_for,
-                                       saliency_maps, scores_for, synthetic_selection)
+from defect_detection.evaluate import (THRESHOLD_RULES, compute_level_maps, evaluate, headline_metrics, level_stats,
+                                       maps_for, saliency_maps, scores_for, synthetic_selection)
 from defect_detection.model import FrozenResNet18Features
 from defect_detection.patchcore import PatchCore
 from defect_detection.synthetic import CutPasteSet
@@ -35,11 +35,12 @@ def parse_args() -> tuple[Config, list[int], Path, str]:
     p.add_argument("--epochs", type=int, default=defaults.epochs)
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     p.add_argument("--holdout", choices=HOLDOUTS, default=defaults.holdout)
+    p.add_argument("--threshold-rule", choices=THRESHOLD_RULES, default=defaults.threshold_rule)
     p.add_argument("--method", choices=METHODS, default="reconstruction")
     p.add_argument("--out", default="results")
     a = p.parse_args()
     cfg = Config(data_root=a.data_root, category=a.category, img_size=a.img_size, epochs=a.epochs,
-                 holdout=a.holdout)
+                 holdout=a.holdout, threshold_rule=a.threshold_rule)
     return cfg, a.seeds, Path(a.out) / a.category, a.method
 
 
@@ -78,7 +79,7 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
     test_feats = extract_features(encoder, test_set, device)
     print(f"features extracted once in {time.time() - t0:.1f}s")
 
-    per_seed, scores_by_seed, training = {}, {}, {}
+    per_seed, scores_by_seed, val_scores_by_seed, training = {}, {}, {}, {}
     for seed in seeds:
         t0 = time.time()
         tr_idx, va_idx = split_indices(len(train_feats), cfg.val_split, seed)
@@ -90,7 +91,8 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
             pc = PatchCore(cfg.patchcore_coreset_ratio, seed, device).fit(train_part)
             maps, scores = PatchCore.maps_and_scores(pc.patch_scores(test_feats), cfg.img_size, cfg.smooth_sigma)
             _, val_scores = PatchCore.maps_and_scores(pc.patch_scores(val_part), cfg.img_size, cfg.smooth_sigma)
-            per_seed[seed] = headline_metrics(maps, scores.numpy(), val_scores.numpy(), labels, masks, cfg)
+            val_scores = val_scores.numpy()
+            per_seed[seed] = headline_metrics(maps, scores.numpy(), val_scores, labels, masks, cfg)
             sal, map_title, note = None, "PatchCore nearest-patch distance", f"bank {len(pc.bank)} patches"
             training[seed] = {"memory_bank_size": len(pc.bank), "n_calibration": len(cal_idx)}
         else:
@@ -109,6 +111,7 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
             per_seed[seed]["pixel_auroc_val_selected"] = per_seed[seed][f"pixel_auroc_{chosen}"]
             maps = maps_for(test_lm, cfg.score_method, stats, cfg)
             scores = scores_for(maps, cfg.score_method, cfg)
+            val_scores = scores_for(maps_for(val_lm, cfg.score_method, stats, cfg), cfg.score_method, cfg).numpy()
             map_title = "Feature-reconstruction error"
             note = f"best epoch {result.best_epoch}/{len(result.val_loss)} | val-selected {chosen}"
             training[seed] = {"best_epoch": result.best_epoch, "epochs_run": len(result.val_loss),
@@ -117,6 +120,7 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
                               "n_early_stopping": len(stop_idx), "n_calibration": len(cal_idx),
                               "train_loss": result.train_loss, "val_loss": result.val_loss}
         scores_by_seed[seed] = scores.numpy()
+        val_scores_by_seed[seed] = val_scores
         m = per_seed[seed]
         print(f"seed {seed}: image AUROC {m['image_auroc']:.4f} | pixel AUROC {m['pixel_auroc']:.4f} | "
               f"IoU {m['iou_top_percent_defects']:.3f} | {note} | {time.time() - t0:.1f}s")
@@ -141,6 +145,8 @@ def run_category(cfg: Config, seeds: list[int], out_dir: Path, encoder: FrozenRe
         # breakdowns, method comparisons) need no rerun.
         "test_images": {"defect_type": [t for _, t in test_set.samples], "label": labels.tolist(),
                         "scores": {str(s): v.tolist() for s, v in scores_by_seed.items()}},
+        # Scores of the good calibration images that set the threshold, so any threshold rule can be recomputed.
+        "calibration_scores": {str(s): v.tolist() for s, v in val_scores_by_seed.items()},
     }, indent=2))
 
     print(f"\n{cfg.category}: mean +/- std over {len(seeds)} seeds")
