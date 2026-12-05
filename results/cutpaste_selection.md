@@ -4,8 +4,10 @@ Label-free CutPaste score selection vs. the test set. Each seed's selector chose
 
 | Run | Categories | Seeds | Selector hit rate | Chance | Best fixed method | Hits where choice matters (spread ≥ 0.01) | Mean regret: selector / fixed default / random | Tie-decided picks |
 |---|---|---|---|---|---|---|---|---|
-| `results/128px` | 15 | 75 | **51%** (38) | 34% | std-topk 53% | 4/13 | 0.0021 / 0.0038 / 0.0032 | 35/75 |
-| `results/256px` | 15 | 75 | **59%** (44) | 29% | std-topk 55% | 31/57 | 0.0032 / 0.0164 / 0.0099 | 24/75 |
+| `results/128px` | 15 | 75 | **48%** (36) | 34% | std-topk 52% | 7/15 | 0.0020 / 0.0030 / 0.0028 | 42/75 |
+| `results/256px` | 15 | 75 | **69%** (52) | 33% | raw-topk 60% | 39/54 | 0.0027 / 0.0202 / 0.0109 | 23/75 |
+| `results/archive_100ep_percentile/128px` | 15 | 75 | **51%** (38) | 34% | std-topk 53% | 4/13 | 0.0021 / 0.0038 / 0.0032 | 35/75 |
+| `results/archive_100ep_percentile/256px` | 15 | 75 | **59%** (44) | 29% | std-topk 55% | 31/57 | 0.0032 / 0.0164 / 0.0099 | 24/75 |
 | `results/holdout_split/128px` | 15 | 75 | **39%** (29) | 35% | std-topk 53% | 6/12 | 0.0025 / 0.0038 / 0.0032 | 52/75 |
 | `results/holdout_split/256px` | 15 | 75 | **49%** (37) | 29% | std-topk 55% | 27/55 | 0.0052 / 0.0165 / 0.0099 | 36/75 |
 | `results/epochs200/128px` | 3 | 15 | **40%** (6) | 25% | raw-topk 40% | 1/6 | 0.0046 / 0.0042 / 0.0040 | 8/15 |
@@ -15,54 +17,54 @@ Chance = expected hit rate of a random pick. Best fixed method = the single meth
 
 **Per category, `results/128px`**
 
-`results/128px` (128 px, 100 epochs, fixed default `std_smoothmax`):
+`results/128px` (128 px, 200 epochs, fixed default `std_smoothmax`):
 
 | Category | Selector picked | Best on test | Hits | Tie-decided | Spread (best − worst) | Regret, selector | Regret, fixed default |
 |---|---|---|---|---|---|---|---|
 | *Textures* | | | | | | | |
-| carpet | std-topk 5 | std-topk 4, std-smax 2 | 4/5 | 0/5 | 0.007 | 0.000 | 0.001 |
-| grid | std-topk 5 | raw-topk 4, raw-smax 1 | 0/5 | 0/5 | 0.020 | 0.014 | 0.016 |
-| leather | raw-topk 4, std-smax 1 | raw-topk 5, raw-smax 5, std-topk 5, std-smax 5 | 5/5 | 2/5 | 0.000 | 0.000 | 0.000 |
-| tile | std-topk 5 | std-topk 5 | 5/5 | 0/5 | 0.008 | 0.000 | 0.001 |
-| wood | raw-topk 5 | raw-topk 4, std-topk 2, raw-smax 1, std-smax 1 | 4/5 | 3/5 | 0.003 | 0.000 | 0.002 |
-| *All textures* | std-topk 15, raw-topk 9, std-smax 1 | std-topk 16, raw-topk 13, std-smax 8, raw-smax 7 | 18/25 | 5/25 | 0.008 | 0.003 | 0.004 |
+| carpet | std-topk 5 | std-topk 3, std-smax 2 | 3/5 | 0/5 | 0.013 | 0.001 | 0.002 |
+| grid | std-topk 5 | raw-topk 3, raw-smax 1, std-smax 1 | 0/5 | 0/5 | 0.014 | 0.010 | 0.007 |
+| leather | raw-topk 3, std-smax 1, std-topk 1 | raw-topk 5, raw-smax 5, std-topk 5, std-smax 5 | 5/5 | 2/5 | 0.000 | 0.000 | 0.000 |
+| tile | std-topk 4, std-smax 1 | std-topk 5 | 4/5 | 0/5 | 0.011 | 0.000 | 0.001 |
+| wood | std-topk 4, std-smax 1 | raw-smax 2, std-topk 2, raw-topk 1 | 2/5 | 1/5 | 0.003 | 0.001 | 0.002 |
+| *All textures* | std-topk 19, raw-topk 3, std-smax 3 | std-topk 15, raw-topk 9, std-smax 8, raw-smax 8 | 14/25 | 3/25 | 0.008 | 0.002 | 0.003 |
 | *Objects* | | | | | | | |
-| bottle | std-smax 3, raw-topk 2 | raw-topk 5, std-topk 3 | 2/5 | 5/5 | 0.002 | 0.001 | 0.002 |
-| cable | std-topk 3, raw-topk 2 | raw-topk 3, std-topk 2 | 4/5 | 1/5 | 0.007 | 0.000 | 0.006 |
-| capsule | std-smax 4, raw-topk 1 | std-smax 3, raw-smax 2 | 2/5 | 4/5 | 0.005 | 0.001 | 0.001 |
-| hazelnut | std-topk 2, raw-topk 1, std-smax 1, raw-smax 1 | std-topk 5 | 2/5 | 0/5 | 0.007 | 0.002 | 0.002 |
-| metal_nut | std-smax 2, raw-topk 2, raw-smax 1 | std-smax 3, raw-smax 2, std-topk 1 | 0/5 | 3/5 | 0.002 | 0.001 | 0.000 |
-| pill | std-smax 5 | std-topk 4, raw-smax 1 | 0/5 | 4/5 | 0.005 | 0.004 | 0.004 |
-| screw | std-topk 2, raw-topk 2, std-smax 1 | std-topk 5 | 2/5 | 3/5 | 0.007 | 0.002 | 0.005 |
-| toothbrush | std-smax 5 | std-smax 2, raw-topk 2, raw-smax 2, std-topk 1 | 2/5 | 5/5 | 0.012 | 0.004 | 0.004 |
-| transistor | raw-topk 3, std-topk 1, std-smax 1 | raw-topk 4, raw-smax 1 | 2/5 | 2/5 | 0.007 | 0.004 | 0.007 |
-| zipper | raw-topk 5 | raw-topk 4, std-topk 3 | 4/5 | 3/5 | 0.006 | 0.000 | 0.006 |
-| *All objects* | std-smax 22, raw-topk 18, std-topk 8, raw-smax 2 | std-topk 24, raw-topk 18, raw-smax 8, std-smax 8 | 20/50 | 30/50 | 0.006 | 0.002 | 0.004 |
-| **All** | raw-topk 27, std-topk 23, std-smax 23, raw-smax 2 | std-topk 40, raw-topk 31, std-smax 16, raw-smax 15 | 38/75 | 35/75 | 0.006 | 0.002 | 0.004 |
+| bottle | std-smax 5 | std-topk 5, raw-topk 2 | 0/5 | 5/5 | 0.003 | 0.001 | 0.001 |
+| cable | std-smax 3, raw-topk 2 | raw-topk 3, std-topk 3 | 2/5 | 4/5 | 0.006 | 0.002 | 0.005 |
+| capsule | std-smax 5 | std-smax 4, raw-smax 1 | 4/5 | 5/5 | 0.005 | 0.000 | 0.000 |
+| hazelnut | raw-topk 3, raw-smax 1, std-topk 1 | std-topk 3, raw-topk 2 | 2/5 | 1/5 | 0.006 | 0.002 | 0.004 |
+| metal_nut | std-smax 5 | std-smax 3, std-topk 1, raw-smax 1, raw-topk 1 | 3/5 | 5/5 | 0.003 | 0.001 | 0.001 |
+| pill | std-smax 4, raw-topk 1 | std-topk 3, raw-topk 2, std-smax 1 | 1/5 | 5/5 | 0.004 | 0.002 | 0.003 |
+| screw | std-smax 3, std-topk 2 | std-topk 3, raw-topk 2 | 2/5 | 3/5 | 0.006 | 0.004 | 0.006 |
+| toothbrush | std-smax 4, raw-smax 1 | std-topk 4, raw-topk 3, std-smax 3, raw-smax 2 | 3/5 | 4/5 | 0.006 | 0.002 | 0.002 |
+| transistor | raw-topk 3, std-smax 2 | raw-topk 4, raw-smax 1 | 2/5 | 3/5 | 0.009 | 0.005 | 0.009 |
+| zipper | std-smax 2, raw-topk 2, std-topk 1 | raw-topk 4, std-topk 2 | 3/5 | 4/5 | 0.002 | 0.001 | 0.002 |
+| *All objects* | std-smax 33, raw-topk 11, std-topk 4, raw-smax 2 | std-topk 24, raw-topk 23, std-smax 11, raw-smax 5 | 22/50 | 39/50 | 0.005 | 0.002 | 0.003 |
+| **All** | std-smax 36, std-topk 23, raw-topk 14, raw-smax 2 | std-topk 39, raw-topk 32, std-smax 19, raw-smax 13 | 36/75 | 42/75 | 0.006 | 0.002 | 0.003 |
 
 **Per category, `results/256px`**
 
-`results/256px` (256 px, 100 epochs, fixed default `std_smoothmax`):
+`results/256px` (256 px, 200 epochs, fixed default `std_smoothmax`):
 
 | Category | Selector picked | Best on test | Hits | Tie-decided | Spread (best − worst) | Regret, selector | Regret, fixed default |
 |---|---|---|---|---|---|---|---|
 | *Textures* | | | | | | | |
-| carpet | std-topk 5 | std-topk 4, raw-topk 1 | 4/5 | 0/5 | 0.020 | 0.000 | 0.017 |
-| grid | raw-topk 5 | std-topk 3, raw-topk 2, raw-smax 1 | 2/5 | 0/5 | 0.042 | 0.003 | 0.040 |
-| leather | std-topk 4, raw-topk 1 | std-topk 5, raw-topk 2 | 4/5 | 1/5 | 0.004 | 0.000 | 0.003 |
-| tile | std-topk 5 | std-topk 5 | 5/5 | 0/5 | 0.026 | 0.000 | 0.021 |
-| wood | raw-topk 4, std-smax 1 | raw-topk 5, std-topk 3 | 4/5 | 4/5 | 0.006 | 0.002 | 0.006 |
-| *All textures* | std-topk 14, raw-topk 10, std-smax 1 | std-topk 20, raw-topk 10, raw-smax 1 | 19/25 | 5/25 | 0.020 | 0.001 | 0.017 |
+| carpet | std-topk 5 | std-topk 5 | 5/5 | 0/5 | 0.026 | 0.000 | 0.017 |
+| grid | raw-topk 3, std-topk 2 | std-topk 5 | 2/5 | 1/5 | 0.055 | 0.004 | 0.055 |
+| leather | std-topk 4, raw-topk 1 | std-topk 5, raw-topk 2 | 5/5 | 0/5 | 0.005 | 0.000 | 0.003 |
+| tile | std-topk 5 | std-topk 5 | 5/5 | 0/5 | 0.026 | 0.000 | 0.017 |
+| wood | raw-topk 3, std-smax 1, std-topk 1 | raw-topk 5, std-topk 5 | 4/5 | 2/5 | 0.006 | 0.001 | 0.005 |
+| *All textures* | std-topk 17, raw-topk 7, std-smax 1 | std-topk 25, raw-topk 7 | 21/25 | 3/25 | 0.024 | 0.001 | 0.019 |
 | *Objects* | | | | | | | |
-| bottle | raw-topk 4, std-smax 1 | std-topk 5, raw-topk 4 | 3/5 | 5/5 | 0.003 | 0.001 | 0.002 |
-| cable | raw-topk 4, std-topk 1 | raw-topk 3, raw-smax 2 | 2/5 | 0/5 | 0.014 | 0.002 | 0.010 |
-| capsule | raw-topk 3, std-topk 2 | std-topk 5 | 2/5 | 2/5 | 0.045 | 0.008 | 0.029 |
-| hazelnut | std-topk 4, raw-topk 1 | raw-topk 4, std-topk 1 | 2/5 | 0/5 | 0.018 | 0.001 | 0.018 |
-| metal_nut | std-smax 4, raw-smax 1 | raw-topk 5 | 0/5 | 4/5 | 0.012 | 0.011 | 0.012 |
-| pill | raw-topk 3, std-smax 2 | raw-topk 3, std-topk 2 | 2/5 | 4/5 | 0.026 | 0.010 | 0.025 |
-| screw | std-topk 2, raw-topk 2, std-smax 1 | std-topk 5 | 2/5 | 0/5 | 0.025 | 0.006 | 0.007 |
-| toothbrush | std-smax 4, raw-smax 1 | std-smax 2, raw-smax 2, std-topk 2 | 3/5 | 4/5 | 0.015 | 0.004 | 0.007 |
-| transistor | raw-topk 5 | raw-topk 5 | 5/5 | 0/5 | 0.022 | 0.000 | 0.022 |
-| zipper | raw-topk 4, std-topk 1 | raw-topk 5, std-topk 1 | 4/5 | 0/5 | 0.028 | 0.000 | 0.028 |
-| *All objects* | raw-topk 26, std-smax 12, std-topk 10, raw-smax 2 | raw-topk 29, std-topk 21, raw-smax 4, std-smax 2 | 25/50 | 19/50 | 0.021 | 0.004 | 0.016 |
-| **All** | raw-topk 36, std-topk 24, std-smax 13, raw-smax 2 | std-topk 41, raw-topk 39, raw-smax 5, std-smax 2 | 44/75 | 24/75 | 0.020 | 0.003 | 0.016 |
+| bottle | std-smax 4, raw-topk 1 | raw-topk 5, std-topk 5, raw-smax 4, std-smax 4 | 4/5 | 5/5 | 0.000 | 0.000 | 0.000 |
+| cable | raw-topk 5 | raw-topk 4, raw-smax 1 | 4/5 | 0/5 | 0.035 | 0.001 | 0.034 |
+| capsule | std-topk 5 | std-topk 5 | 5/5 | 0/5 | 0.039 | 0.000 | 0.033 |
+| hazelnut | std-topk 2, raw-topk 2, raw-smax 1 | raw-topk 5 | 2/5 | 0/5 | 0.029 | 0.005 | 0.029 |
+| metal_nut | std-smax 4, raw-topk 1 | raw-topk 5 | 1/5 | 5/5 | 0.014 | 0.012 | 0.014 |
+| pill | raw-topk 4, std-smax 1 | raw-topk 5 | 4/5 | 5/5 | 0.025 | 0.005 | 0.025 |
+| screw | raw-topk 4, std-topk 1 | std-topk 3, raw-topk 1, raw-smax 1 | 2/5 | 0/5 | 0.017 | 0.003 | 0.014 |
+| toothbrush | std-smax 4, raw-topk 1 | raw-smax 3, std-topk 3, raw-topk 3 | 0/5 | 4/5 | 0.009 | 0.008 | 0.008 |
+| transistor | raw-topk 4, std-topk 1 | raw-topk 5 | 4/5 | 0/5 | 0.027 | 0.001 | 0.027 |
+| zipper | raw-topk 5 | raw-topk 5 | 5/5 | 1/5 | 0.021 | 0.000 | 0.021 |
+| *All objects* | raw-topk 27, std-smax 13, std-topk 9, raw-smax 1 | raw-topk 38, std-topk 16, raw-smax 9, std-smax 4 | 31/50 | 20/50 | 0.022 | 0.004 | 0.021 |
+| **All** | raw-topk 34, std-topk 26, std-smax 14, raw-smax 1 | raw-topk 45, std-topk 41, raw-smax 9, std-smax 4 | 52/75 | 23/75 | 0.022 | 0.003 | 0.020 |
