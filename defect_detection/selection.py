@@ -186,7 +186,8 @@ def main() -> None:
     p.add_argument("--runs", nargs="+", default=["results/128px", "results/256px"],
                    help="run directories with a per-category table and a summary row")
     p.add_argument("--extra-runs", nargs="*",
-                   default=["results/holdout_split/128px", "results/holdout_split/256px",
+                   default=["results/archive_100ep_percentile/128px", "results/archive_100ep_percentile/256px",
+                            "results/holdout_split/128px", "results/holdout_split/256px",
                             "results/epochs200/128px", "results/epochs200/256px"],
                    help="run directories with a summary row only (skipped if missing)")
     p.add_argument("--out", default="results/cutpaste_selection")

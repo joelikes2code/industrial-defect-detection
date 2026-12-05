@@ -32,16 +32,20 @@ each one and the test that now guards against it.
    `layer2`+`layer3` features, so the comparison isolates the method rather than the backbone.
 
 Because the encoder is frozen and there is no augmentation, its features are computed once and only the
-decoders are trained. Training runs up to 100 epochs with early stopping on validation loss. That cap turned out
-to be too short for some categories (see [follow-up experiments](#follow-up-experiments)); the headline benchmark
-below still uses it.
+decoders are trained. Training runs up to 200 epochs with early stopping on validation loss. The first benchmark
+used a 100-epoch cap, which turned out to be too short (see [follow-up experiments](#follow-up-experiments)), so the
+benchmark below was rerun at 200.
+
+7. **Decision threshold.** The accept/reject threshold is a split-conformal quantile of the anomaly scores of held-out
+   **good** images: with n of them, the ⌈0.95·(n+1)⌉-th smallest. If new good images look like the held-out ones,
+   at most 5% of them are flagged on average, whatever n is. It is never fitted on test labels.
 
 ## Results: MVTec AD `bottle`
 
 Test set: 83 images (63 defective across 3 defect types, 20 good). Mean ± std over **5 seeds**
 (each seed changes decoder initialization, batch order and the train/validation split of the good images).
 128×128 input, CPU. *This is the first, earlier configuration (20 epochs, raw top-k score); it is kept because
-it documents the notebook fixes below. With the current configuration `bottle` reaches 0.978 image AUROC at
+it documents the notebook fixes below. With the current configuration `bottle` reaches 0.988 image AUROC at
 128 px (see the full benchmark).*
 
 | Metric | Value |
@@ -54,8 +58,8 @@ it documents the notebook fixes below. With the current configuration `bottle` r
 | Defect recall at validation threshold | 0.71 ± 0.16 |
 | False-positive rate on good images at validation threshold | 0.06 ± 0.02 |
 
-The decision threshold is the 95th percentile of anomaly scores on held-out **good** validation images.
-No threshold is fitted on test labels. Full numbers per seed, plus training curves:
+The decision threshold in this early run is the plain 95th percentile of anomaly scores on held-out **good**
+validation images (the benchmark below uses the conformal quantile instead). No threshold is fitted on test labels. Full numbers per seed, plus training curves:
 [`results/bottle/metrics.json`](results/bottle/metrics.json).
 
 <img src="results/bottle/roc.png" width="380" alt="Image-level ROC curves for 5 seeds">
@@ -70,7 +74,9 @@ No threshold is fitted on test labels. Full numbers per seed, plus training curv
 
 ## Results: all 15 MVTec AD categories
 
-One model per category (the standard protocol), no per-category tuning, **5 seeds**, Colab Tesla T4.
+One model per category (the standard protocol), no per-category tuning, **5 seeds**, 200-epoch cap, conformal
+threshold, Kaggle Tesla T4 ([`kaggle/run_benchmark_kernel.py`](kaggle/run_benchmark_kernel.py), `RUN = "benchmark"`,
+pinned to commit `d641e15`; log in [`results/kaggle_log_benchmark.txt`](results/kaggle_log_benchmark.txt)).
 Each cell is the mean over the 15 per-category means (each of those a mean over 5 seeds).
 Pixel metrics (pixel AUROC, AUPRO, IoU) are computed **at the input resolution**: ground-truth masks are resized
 (nearest neighbour) to 128 or 256 px, not scored at MVTec's original 700–1024 px. Published pixel-level numbers
@@ -78,46 +84,48 @@ usually use full resolution, so these are not directly comparable to them.
 
 | Method | Input | Image AUROC | Pixel AUROC | AUPRO@0.3 | IoU (top 5%) | Recall @ val thr | FPR @ val thr | Time |
 |---|---|---|---|---|---|---|---|---|
-| Reconstruction (this project) | 128×128 | 0.879 | 0.935 | 0.777 | 0.209 | 0.656 | 0.110 | 32 min |
-| Reconstruction (this project) | 256×256 | 0.852 | 0.944 | 0.857 | 0.219 | 0.603 | 0.090 | 68 min |
-| PatchCore baseline, same features | 128×128 | 0.940 | 0.956 | 0.803 | 0.232 | 0.827 | 0.132 | 13 min |
-| PatchCore baseline, same features | 256×256 | **0.977** | **0.978** | **0.927** | **0.267** | **0.929** | 0.137 | 75 min |
+| Reconstruction (this project) | 128×128 | 0.893 | 0.937 | 0.781 | 0.212 | 0.657 | 0.092 | 42 min |
+| Reconstruction (this project) | 256×256 | 0.864 | 0.947 | 0.865 | 0.222 | 0.592 | **0.074** | 71 min |
+| PatchCore baseline, same features | 128×128 | 0.940 | 0.956 | 0.803 | 0.232 | 0.785 | 0.089 | 13 min |
+| PatchCore baseline, same features | 256×256 | **0.977** | **0.978** | **0.927** | **0.267** | **0.893** | 0.098 | 73 min |
 
 Image AUROC per category:
 
 | Category | Recon 128 | PatchCore 128 | Recon 256 | PatchCore 256 |
 |---|---|---|---|---|
-| carpet | 0.848 | 0.940 | 0.893 | 0.983 |
-| grid | 0.644 | 0.731 | 0.672 | 0.971 |
-| leather | 1.000 | 1.000 | 0.996 | 1.000 |
-| tile | 0.981 | 0.999 | 0.886 | 0.994 |
-| wood | 0.960 | 0.969 | 0.974 | 0.991 |
-| bottle | 0.978 | 0.998 | 0.990 | 1.000 |
-| cable | 0.910 | 0.991 | 0.789 | 0.983 |
-| capsule | 0.739 | 0.901 | 0.712 | 0.976 |
-| hazelnut | 0.978 | 0.991 | 0.974 | 1.000 |
-| metal_nut | 0.926 | 0.976 | 0.927 | 0.998 |
-| pill | 0.792 | 0.834 | 0.834 | 0.936 |
-| screw | 0.689 | 0.843 | 0.625 | 0.944 |
-| toothbrush | 0.951 | 0.980 | 0.893 | 0.936 |
-| transistor | 0.928 | 0.991 | 0.780 | 0.986 |
-| zipper | 0.855 | 0.950 | 0.829 | 0.957 |
-| **Mean** | **0.879** | **0.940** | **0.852** | **0.977** |
+| carpet | 0.836 | 0.940 | 0.882 | 0.983 |
+| grid | 0.663 | 0.731 | 0.659 | 0.971 |
+| leather | 1.000 | 1.000 | 0.995 | 1.000 |
+| tile | 0.983 | 0.999 | 0.892 | 0.994 |
+| wood | 0.957 | 0.969 | 0.976 | 0.991 |
+| bottle | 0.988 | 0.998 | 0.995 | 1.000 |
+| cable | 0.931 | 0.991 | 0.755 | 0.983 |
+| capsule | 0.781 | 0.901 | 0.781 | 0.976 |
+| hazelnut | 0.979 | 0.991 | 0.960 | 1.000 |
+| metal_nut | 0.944 | 0.976 | 0.930 | 0.998 |
+| pill | 0.822 | 0.834 | 0.860 | 0.936 |
+| screw | 0.719 | 0.843 | 0.702 | 0.944 |
+| toothbrush | 0.974 | 0.980 | 0.903 | 0.936 |
+| transistor | 0.940 | 0.991 | 0.806 | 0.986 |
+| zipper | 0.877 | 0.950 | 0.866 | 0.957 |
+| **Mean** | **0.893** | **0.940** | **0.864** | **0.977** |
 
 Full tables with ± std over seeds, bootstrap 95% CIs, the scoring ablation and the label-free selection:
 [`results/128px/summary.md`](results/128px/summary.md), [`results/256px/summary.md`](results/256px/summary.md),
 [`results/patchcore_128px/summary.md`](results/patchcore_128px/summary.md),
 [`results/patchcore_256px/summary.md`](results/patchcore_256px/summary.md). Each category folder holds per-seed
-metrics, training curves, ROC curves and the per-image test scores.
+metrics, training curves, ROC curves, the per-image test scores and the calibration scores behind the threshold.
+The first, 100-epoch benchmark (percentile threshold) is kept in
+[`results/archive_100ep_percentile/`](results/archive_100ep_percentile/); [what changed](#what-the-200-epoch-rerun-changed) is below.
 
 **How to read these numbers:**
 - **PatchCore wins, clearly, but not on every category.** On the same frozen features, PatchCore at 256 px beats
-  the reconstruction model by 0.125 image AUROC (paired bootstrap 95% CI 0.108 to 0.144). Per category, the paired
+  the reconstruction model by 0.113 image AUROC (paired bootstrap 95% CI 0.097 to 0.130). Per category, the paired
   interval excludes zero on 11 of 15; on leather, wood, bottle and toothbrush the two are statistically
-  indistinguishable (at 128 px: 9 of 15). Its point estimate is never lower, but that is not the same as being
-  better everywhere. Both methods score the same test images, so the comparison resamples images once and scores
-  both on each resample, which cancels shared difficulty and narrows the intervals (median width 0.11 vs. 0.14
-  unpaired). See [`results/comparison_256px.md`](results/comparison_256px.md) and
+  indistinguishable. At 128 px the gap is 0.047 (0.032 to 0.061) and clear on 7 of 15. Its point estimate is never
+  lower, but that is not the same as being better everywhere. Both methods score the same test images, so the
+  comparison resamples images once and scores both on each resample, which cancels shared difficulty and narrows the
+  intervals (median width 0.11 vs. 0.14 unpaired at 256 px). See [`results/comparison_256px.md`](results/comparison_256px.md) and
   [`results/comparison_128px.md`](results/comparison_128px.md), made from the saved scores by
   `python -m defect_detection.compare`. The reconstruction model is a well-instrumented learning baseline, not a
   competitive method. A plausible reason, **not tested here**: PatchCore compares each
@@ -127,23 +135,62 @@ metrics, training curves, ROC curves and the per-image test scores.
   bootstrap 95% CI of one category's reconstruction image AUROC has a median half-width of 0.05 (128 px) to 0.07
   (256 px), up to 0.13 on grid, so per-category differences below about 0.05 should not be over-read. To compare two
   methods, use the paired intervals above rather than overlapping per-method CIs.
-- **Localization is stronger than detection for reconstruction.** Screw and capsule reach pixel AUROC 0.94–0.98
-  but image AUROC 0.62–0.74: the map finds the defects, but the image score cannot separate them from scattered
+- **Localization is stronger than detection for reconstruction.** Screw and capsule reach pixel AUROC 0.96–0.98
+  but image AUROC 0.70–0.78: the map finds the defects, but the image score cannot separate them from scattered
   high spots on good images.
-- **256 px improves localization but not detection** for reconstruction: AUPRO rises from 0.777 to 0.857, yet image
-  AUROC falls from 0.879 to 0.852, driven by tile, cable, transistor and toothbrush. PatchCore improves on both.
-- **The pre-registered score is not the best one at 256 px.** Top-k beats `std_smoothmax` (0.866 vs. 0.852). The
+- **256 px improves localization but not detection** for reconstruction: AUPRO rises from 0.781 to 0.865, yet image
+  AUROC falls from 0.893 to 0.864, driven by tile, cable, transistor and toothbrush. PatchCore improves on both.
+- **The pre-registered score is not the best one at 256 px.** Raw top-k beats `std_smoothmax` (0.882 vs. 0.864). The
   headline stays the pre-registered default. The label-free CutPaste selector, which never sees test labels,
-  recovers most of the gap (0.865); at 128 px all four scores are within 0.002, so the choice matters little there.
+  recovers all of the gap (0.882); at 128 px all four scores are within 0.002, so the choice matters little there.
   How often it picks the right method, and where it is guessing: [follow-up experiments](#does-the-label-free-selector-pick-the-right-score-on-textures-mostly-on-objects-it-often-cannot-tell).
-- **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.935 vs. 0.778 at 128 px).
-- **100 epochs was not enough.** Best validation loss came at epoch 92–100 of the 100-epoch cap, which the cosine
-  schedule alone could explain. Rerunning grid, screw and capsule with a 200-epoch schedule settled it: best
-  validation loss fell another 28–39% and image AUROC rose on capsule and screw. See
-  [follow-up experiments](#follow-up-experiments). The tables above are still the 100-epoch run.
-- **The validation threshold is the weak operating point.** It rests on 12–78 good validation images per category (leather at 128 px still
-  flags 57% of good test images despite AUROC 1.00), and recall
-  at that threshold (0.60–0.66 for reconstruction) is far below what the AUROC suggests.
+- **The heatmap beats gradient saliency on all 15 categories** at both sizes (pixel AUROC 0.937 vs. 0.792 at 128 px).
+- **The validation threshold is still the weak operating point.** The conformal threshold brought the mean
+  false-positive rate on good test images down (0.110 → 0.092 at 128 px, 0.090 → 0.074 at 256 px), but it rests on
+  12–78 good validation images per category, and some categories still flag far more than 5% of good images
+  (leather at 128 px 48% despite AUROC 1.00; hazelnut and toothbrush at 256 px about 20%). Recall at that threshold
+  (0.59–0.66 for reconstruction) is far below what the AUROC suggests.
+
+### What the 200-epoch rerun changed
+
+The rerun changed two defaults at once, so they are separated here. Same 5 seeds and train/validation splits as
+the first run, so each test image is scored by both runs and the comparison is paired. The first run was on Colab
+and this one on Kaggle; GPU nondeterminism means very small differences are not all due to the settings.
+
+| Input | Image AUROC, 100 → 200 epochs | Difference (paired 95% CI) | Categories better / worse / unclear | AUPRO@0.3 | Best epoch (200 cap) |
+|---|---|---|---|---|---|
+| 128×128 | 0.879 → 0.893 | **+0.014 (+0.009 to +0.020)** | 5 / 1 / 9 | 0.777 → 0.781 | 167–193, none at the cap |
+| 256×256 | 0.852 → 0.864 | **+0.013 (+0.005 to +0.021)** | 5 / 3 / 7 | 0.857 → 0.865 | 156–195, none at the cap |
+
+Per category: [`comparison_100_vs_200ep_128px.md`](results/archive_100ep_percentile/comparison_100_vs_200ep_128px.md),
+[`comparison_100_vs_200ep_256px.md`](results/archive_100ep_percentile/comparison_100_vs_200ep_256px.md).
+
+- **Longer training helps a little on average, only on objects.** Every gain whose interval excludes zero is on an
+  object (capsule, screw, pill, zipper, cable, metal_nut, transistor; +0.02 to +0.08). Carpet loses about 0.01 at
+  both sizes, and cable and hazelnut lose at 256 px (−0.034 and −0.015). The three follow-up categories reproduce the follow-up run to within 0.001.
+- **200 is enough.** No run reached the cap; the best epoch was 156–195 (median 186–187), so early stopping, not the
+  cap, now ends training.
+- **It does not change the ranking.** The gap to PatchCore narrows by about 0.01 at both sizes.
+
+The threshold rule is compared on the **same** runs, since every run now records both (`*_conformal` and
+`*_percentile` keys in `metrics.json`):
+
+| Run | FPR @ val thr, percentile → conformal | Median per category | Categories at ≤ 5% FPR | Recall, percentile → conformal |
+|---|---|---|---|---|
+| Reconstruction 128×128 | 0.120 → **0.092** | 0.093 → 0.067 | 3 → 6 of 15 | 0.707 → 0.657 |
+| Reconstruction 256×256 | 0.098 → **0.074** | 0.057 → 0.048 | 5 → 8 of 15 | 0.640 → 0.592 |
+| PatchCore 128×128 | 0.132 → **0.089** | 0.062 → 0.052 | 5 → 7 of 15 | 0.827 → 0.785 |
+| PatchCore 256×256 | 0.137 → **0.098** | 0.110 → 0.070 | 3 → 5 of 15 | 0.929 → 0.893 |
+
+- **The conformal threshold does what it promises where its assumption holds.** It is higher than the plain
+  percentile (the percentile interpolates below the order statistic the guarantee needs), so the false-positive rate
+  falls in 58 of the 60 run × category cells and ties in the other 2, at the cost of 4–5 points of recall.
+- **The remaining excess is probably a validation/test shift, not sample size.** The mean is still above 5% because
+  of a few categories: leather and carpet (both methods), wood, toothbrush, and hazelnut at 256 px. The likely
+  reason, *not yet tested*, is that their good test images score higher than the good training images the threshold
+  is set on. No threshold set on training images can fix that; the guarantee assumes there is no such shift.
+- **PatchCore reproduced exactly.** Its image AUROC and percentile-threshold metrics match the first run to within
+  0.0001, a check that the Kaggle and Colab runs are comparable.
 
 An earlier Kaggle run with a 20-epoch cap and the raw top-k score reached 0.809 (128 px) and 0.766 (256 px). Raising
 the cap with early stopping and the scoring changes account for the difference.
@@ -152,8 +199,8 @@ the cap with early stopping and the scoring changes account for the difference.
 
 Three questions the benchmark left open. The first two were run on a Kaggle Tesla T4 with
 [`kaggle/run_benchmark_kernel.py`](kaggle/run_benchmark_kernel.py) (`RUN = "followups"`), the same 5 seeds and the
-same train/validation splits as the headline run, so each test image is scored by both runs and the comparisons are
-paired. The headline run was on Colab and these on Kaggle; the training code for the default `shared` setting is
+same train/validation splits as the first (100-epoch) benchmark run, so each test image is scored by both runs and the comparisons are
+paired. The first benchmark run (100 epochs) was on Colab and these on Kaggle; the training code for the default `shared` setting is
 unchanged between the two commits, but GPU nondeterminism means small differences are not all due to the setting.
 
 ### Is 100 epochs enough? No.
@@ -186,22 +233,20 @@ saved test scores).
   its weak image score is not a training-length problem.
 - **It does not change the comparison with PatchCore.** Even after the gain, capsule (0.781) and screw (0.702) at
   256 px stay far below PatchCore (0.976 and 0.944).
-- **Not yet known:** whether the other 12 categories gain too (the headline tables are still at 100 epochs), and
-  whether 200 is itself enough. A best epoch at 78–96% of the cap is again partly what a cosine schedule
-  produces, since the learning rate is small by then. A 200-epoch rerun of the full benchmark is the next step; at
-  256 px these three categories took 4–6 min each for 5 seeds.
+- **Answered by the full rerun:** the other 12 categories gain less (mean +0.013 to +0.014 over all 15; see
+  [what the 200-epoch rerun changed](#what-the-200-epoch-rerun-changed)), and no run reaches the 200 cap.
 
 ### Does reusing the held-out images bias the threshold? Not measurably; their number matters more.
 
 By default (`--holdout shared`) the same held-out good images serve for early stopping *and* for the validation
 threshold and the label-free score selection. `--holdout split` gives each half of them, so the threshold is set on
-images the model was never selected on. All 15 categories, 100 epochs:
+images the model was never selected on. All 15 categories, 100 epochs, percentile threshold:
 
 | Input | Held-out images | Image AUROC | Recall @ val thr | FPR @ val thr |
 |---|---|---|---|---|
-| 128×128 | shared (headline) | 0.879 | 0.656 | 0.110 |
+| 128×128 | shared (first run) | 0.879 | 0.656 | 0.110 |
 | 128×128 | split | 0.879 | 0.682 | 0.142 |
-| 256×256 | shared (headline) | 0.852 | 0.603 | 0.090 |
+| 256×256 | shared (first run) | 0.852 | 0.603 | 0.090 |
 | 256×256 | split | 0.851 | 0.631 | 0.108 |
 
 - **Detection is unchanged.** The mean image AUROC differs by less than 0.001 at both sizes (paired 95% CI within
@@ -211,41 +256,45 @@ images the model was never selected on. All 15 categories, 100 epochs:
   above the nominal 5% (toothbrush 128 px: 0.02 → 0.12; leather 128 px: 0.57 → 0.68). The likely reason, *not
   tested separately*, is the smaller calibration set rather than the removal of reuse.
 - So the weak operating point comes from too few good images, not from reusing them. The published numbers keep the
-  `shared` default. Full tables: [`results/holdout_split/`](results/holdout_split/).
+  `shared` default and now use the conformal threshold, which corrects for the small number of images directly. Full tables: [`results/holdout_split/`](results/holdout_split/).
 
 ### Does the label-free selector pick the right score? On textures mostly; on objects it often cannot tell.
 
 This one needs no new run: `python -m defect_detection.selection` reads the saved `metrics.json` files. For every
 seed it compares the score method the CutPaste selector chose, without any test label, with the method that turned
-out best on the real test set. Headline runs, 100 epochs, 15 categories × 5 seeds:
+out best on the real test set. Headline runs (200 epochs), 15 categories × 5 seeds, with the 100-epoch run for
+comparison:
 
 | Input | Selector picks the test-best method | Random pick (expected) | Hits where the choice matters (spread ≥ 0.01) | Image AUROC lost vs. test-best: selector / fixed default / random | Picks decided by a tie |
 |---|---|---|---|---|---|
-| 128×128 | 38 of 75 (51%) | 34% | 4 of 13 | 0.002 / 0.004 / 0.003 | 35 of 75 |
-| 256×256 | 44 of 75 (59%) | 29% | 31 of 57 | 0.003 / 0.016 / 0.010 | 24 of 75 |
+| 128×128 | 36 of 75 (48%) | 34% | 7 of 15 | 0.002 / 0.003 / 0.003 | 42 of 75 |
+| 256×256 | 52 of 75 (69%) | 33% | 39 of 54 | 0.003 / 0.020 / 0.011 | 23 of 75 |
+| 128×128, 100 epochs | 38 of 75 (51%) | 34% | 4 of 13 | 0.002 / 0.004 / 0.003 | 35 of 75 |
+| 256×256, 100 epochs | 44 of 75 (59%) | 29% | 31 of 57 | 0.003 / 0.016 / 0.010 | 24 of 75 |
 
 Spread is the test AUROC of the best minus the worst of the four methods for that seed. Full per-category tables
 (which method was picked, which was best, hits, regret): [`results/cutpaste_selection.md`](results/cutpaste_selection.md).
 
-- **At 256 px it is worth having.** The methods differ there (mean spread 0.020), and the selector gives up 0.003
-  image AUROC to the hindsight-best method against 0.016 for the fixed default, about 80% of the gap closed
-  without a test label. It also hits slightly more often than the best single method chosen with hindsight
-  (`std_topk`, 55%). At 128 px the four methods are within 0.006 on average, so the choice barely matters and the
-  hit rate there is mostly noise (in the 13 seeds where the choice did matter, it was right 4 times).
-- **It works on textures and struggles on objects.** Textures: 18 and 19 of 25 hits (carpet and tile right on 18 of
-  20 seeds across both sizes). Objects: 20 and 25 of 50. On objects the CutPaste task is too easy: at 128 px all
-  four methods score about 0.98–1.00 synthetic AUROC on every object, and in 30 of 50 object seeds at 128 px (19 of 50 at 256 px) the top
-  synthetic AUROCs tie exactly, so the tie-break (the configured default, then `raw_topk`) makes the pick, not the
-  data. A pasted patch on a clean object stands out far more than, say, damage to a screw thread.
-- **Fewer selection images make it worse.** With `--holdout split` (half the held-out images) the hit rate falls to
-  39% and 49%, and tie-decided picks rise to 52 and 36 of 75. The three 200-epoch categories: 6 and 9 of 15.
-- **Caveats.** The test-best label is itself noisy: the gaps between methods (0.006–0.020) are well inside the
+- **At 256 px it is worth having.** The methods differ there (mean spread 0.022), and the selector gives up 0.003
+  image AUROC to the hindsight-best method against 0.020 for the fixed default, about 85% of the gap closed
+  without a test label. It also hits more often than the best single method chosen with hindsight (`raw_topk`,
+  60%). At 128 px the four methods are within 0.006 on average, so the choice barely matters and the hit rate there
+  is mostly noise (in the 15 seeds where the choice did matter, it was right 7 times).
+- **It works on textures and struggles on objects.** Textures: 14 and 21 of 25 hits at 128 and 256 px. Objects: 22
+  and 31 of 50. On objects the CutPaste task is too easy: the four methods score about 0.98–1.00 synthetic AUROC,
+  and in 39 of 50 object seeds at 128 px (20 of 50 at 256 px) the top synthetic AUROCs tie exactly, so the
+  tie-break (the configured default, then `raw_topk`) makes the pick, not the data. A pasted patch on a clean object
+  stands out far more than, say, damage to a screw thread.
+- **Fewer selection images make it worse.** With `--holdout split` (100 epochs, half the held-out images) the hit
+  rate falls to 39% and 49%, against 51% and 59% for the matching 100-epoch run, and tie-decided picks rise to 52 and
+  36 of 75.
+- **Caveats.** The test-best label is itself noisy: the gaps between methods (0.006–0.022) are well inside the
   per-category bootstrap CI half-width (0.05–0.07), and the 5 seeds of a category share one test set, so the pooled
   hit rate is not from independent trials. A possible fix, *not tested*: harder synthetic defects on objects
   (smaller, lower-contrast or blended patches) so the selector is not saturated.
 
-The analysis is scripted so it can be regenerated on the 200-epoch rerun: `python -m defect_detection.selection
---runs <run dirs>` (the defaults are the headline runs, plus the follow-up runs as summary rows).
+Regenerate with `python -m defect_detection.selection` (defaults: the headline runs, plus the 100-epoch and follow-up
+runs as summary rows), or `--runs <run dirs>` for others.
 
 ## What changed from the original Colab notebook
 
@@ -266,7 +315,7 @@ The project began as an exploratory Colab notebook, kept unchanged (outputs stri
    (kept as the `image_auroc_normalized_maps` ablation in `metrics.json`). Normalization is now used only
    for display, which is why good images still show "hot" spots in the figure. Compare their raw scores instead.
 3. **Thresholds tuned on the test set** (Youden index / percentiles of test scores), which makes F1 and accuracy
-   optimistic. The threshold now comes from good validation images only.
+   optimistic. The threshold now comes from good validation images only (a conformal quantile of their scores).
 4. **IoU averaged over good images**, whose empty masks always give IoU = 0. IoU is now averaged over defective
    images only.
 
@@ -292,25 +341,26 @@ data/mvtec_anomaly_detection/bottle/{train/good, test/<defect types + good>, gro
 **Run:**
 ```bash
 python -m defect_detection.run --category bottle --seeds 0 1 2 3 4   # writes results/bottle/
-pytest tests                                                         # 28 tests, no dataset or download needed
+pytest tests                                                         # 32 tests, no dataset or download needed
 ```
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
 
-**Full benchmark** (all 15 categories, 5 seeds; on a T4 GPU about 30 min at 128 px and 70 min at 256 px for
-reconstruction, 13 and 75 min for PatchCore; much longer on CPU):
+**Full benchmark** (all 15 categories, 5 seeds; on a T4 GPU about 42 min at 128 px and 71 min at 256 px for
+reconstruction, 13 and 73 min for PatchCore; much longer on CPU):
 ```bash
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4                    # results/128px/
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method patchcore # results/patchcore_128px/
 ```
 `--resume` skips categories already in the run's `summary.json`. Once both methods have run at a size,
 `python -m defect_detection.compare --img-size 128 256` writes the paired comparison from the saved test scores.
-`--epochs N` sets the epoch cap and the cosine-schedule length together. `--holdout split` uses one half of the
+`--epochs N` (default 200) sets the epoch cap and the cosine-schedule length together. `--threshold-rule percentile`
+reproduces the first run's threshold (default `conformal`; every run reports both). `--holdout split` uses one half of the
 held-out good images for early stopping and the other half for the threshold and score selection (default `shared`,
-as in the published results; see `Config.holdout`). Use a separate `--out` for each setting. The committed results were produced with
-[`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb), which copies MVTec AD from Google Drive to
-the runtime's local disk and runs all four jobs. `kaggle/` holds an equivalent Kaggle GPU job, which clones this repo
-at a pinned commit (`kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4`).
+as in the published results; see `Config.holdout`). Use a separate `--out` for each setting. The committed results
+were produced with the Kaggle GPU job in `kaggle/`, which clones this repo at a pinned commit and runs all four jobs
+(`kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4`). [`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb)
+does the same on Colab (it produced the first, 100-epoch run).
 
 Or open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge above. It clones
 this repo and reads the dataset from your Google Drive.
@@ -335,7 +385,8 @@ defect_detection/
 kaggle/         GPU job script and metadata (same experiments as the Colab notebook)
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark);
-                epochs200/ and holdout_split/ (follow-up experiments); cutpaste_selection.md (selector check)
+                archive_100ep_percentile/ (first benchmark); epochs200/ and holdout_split/ (follow-up experiments);
+                cutpaste_selection.md (selector check)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
@@ -344,12 +395,11 @@ tests/          unit tests on a synthetic MVTec-style folder
 - Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
   sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
 - Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
-- The headline benchmark uses a 100-epoch cap, which is too short at least for capsule and screw (up to +0.08 image
-  AUROC at 200 epochs; see [follow-up experiments](#follow-up-experiments)). The other 12 categories have not been
-  rerun. PatchCore is the stronger method on these features regardless.
+- PatchCore is the stronger method on these features; longer training (200 epochs) narrowed the gap by only about 0.01.
 - Pixel metrics are at input resolution (128 or 256 px), not MVTec's full resolution.
-- The validation threshold rests on a few dozen good images per category and fails outright on leather at 128 px.
-  A deployment would need a much larger normal set to fix a reliable operating point.
+- The validation threshold rests on a few dozen good images per category. The conformal rule corrects for their
+  small number, but not for a shift between them and the good test images, so it still fails on leather at 128 px.
+  A deployment would need a larger, representative normal set to fix a reliable operating point.
 
 ## License
 

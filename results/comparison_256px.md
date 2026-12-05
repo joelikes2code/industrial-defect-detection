@@ -3,23 +3,23 @@ Image AUROC, PatchCore minus reconstruction, MVTec AD 256×256, seed-averaged. 9
 | Category | reconstruction | PatchCore | Difference | Paired 95% CI | Unpaired 95% CI | Verdict |
 |---|---|---|---|---|---|---|
 | *Textures* | | | | | | |
-| carpet | 0.893 | 0.983 | +0.090 | +0.044 to +0.145 | +0.035 to +0.153 | PatchCore better |
-| grid | 0.672 | 0.971 | +0.300 | +0.181 to +0.427 | +0.172 to +0.436 | PatchCore better |
-| leather | 0.996 | 1.000 | +0.004 | +0.000 to +0.013 | +0.000 to +0.013 | no clear difference |
-| tile | 0.886 | 0.994 | +0.108 | +0.057 to +0.168 | +0.054 to +0.172 | PatchCore better |
-| wood | 0.974 | 0.991 | +0.017 | -0.005 to +0.045 | -0.015 to +0.056 | no clear difference |
+| carpet | 0.882 | 0.983 | +0.101 | +0.054 to +0.158 | +0.043 to +0.166 | PatchCore better |
+| grid | 0.659 | 0.971 | +0.312 | +0.198 to +0.435 | +0.187 to +0.445 | PatchCore better |
+| leather | 0.995 | 1.000 | +0.005 | +0.000 to +0.016 | +0.000 to +0.016 | no clear difference |
+| tile | 0.892 | 0.993 | +0.101 | +0.053 to +0.159 | +0.050 to +0.162 | PatchCore better |
+| wood | 0.976 | 0.991 | +0.014 | -0.005 to +0.040 | -0.016 to +0.050 | no clear difference |
 | *Objects* | | | | | | |
-| bottle | 0.990 | 1.000 | +0.010 | +0.000 to +0.035 | +0.000 to +0.035 | no clear difference |
-| cable | 0.789 | 0.983 | +0.194 | +0.131 to +0.263 | +0.127 to +0.267 | PatchCore better |
-| capsule | 0.712 | 0.976 | +0.264 | +0.151 to +0.385 | +0.141 to +0.395 | PatchCore better |
-| hazelnut | 0.974 | 1.000 | +0.025 | +0.005 to +0.055 | +0.005 to +0.055 | PatchCore better |
-| metal_nut | 0.927 | 0.998 | +0.071 | +0.031 to +0.122 | +0.029 to +0.123 | PatchCore better |
-| pill | 0.834 | 0.936 | +0.102 | +0.039 to +0.167 | +0.028 to +0.181 | PatchCore better |
-| screw | 0.625 | 0.944 | +0.320 | +0.224 to +0.420 | +0.214 to +0.427 | PatchCore better |
-| toothbrush | 0.893 | 0.936 | +0.042 | -0.049 to +0.142 | -0.082 to +0.163 | no clear difference |
-| transistor | 0.780 | 0.986 | +0.205 | +0.123 to +0.299 | +0.116 to +0.308 | PatchCore better |
-| zipper | 0.829 | 0.957 | +0.127 | +0.075 to +0.188 | +0.029 to +0.228 | PatchCore better |
-| **Mean** | 0.852 | 0.977 | +0.125 | +0.108 to +0.144 | +0.104 to +0.146 | PatchCore better |
+| bottle | 0.995 | 1.000 | +0.005 | +0.000 to +0.020 | +0.000 to +0.020 | no clear difference |
+| cable | 0.755 | 0.983 | +0.228 | +0.161 to +0.302 | +0.156 to +0.306 | PatchCore better |
+| capsule | 0.781 | 0.976 | +0.195 | +0.103 to +0.297 | +0.091 to +0.310 | PatchCore better |
+| hazelnut | 0.960 | 1.000 | +0.040 | +0.011 to +0.080 | +0.011 to +0.080 | PatchCore better |
+| metal_nut | 0.930 | 0.998 | +0.068 | +0.025 to +0.122 | +0.024 to +0.123 | PatchCore better |
+| pill | 0.860 | 0.936 | +0.076 | +0.018 to +0.138 | +0.007 to +0.151 | PatchCore better |
+| screw | 0.702 | 0.944 | +0.242 | +0.161 to +0.327 | +0.153 to +0.334 | PatchCore better |
+| toothbrush | 0.903 | 0.936 | +0.032 | -0.025 to +0.100 | -0.091 to +0.150 | no clear difference |
+| transistor | 0.806 | 0.986 | +0.180 | +0.103 to +0.268 | +0.097 to +0.278 | PatchCore better |
+| zipper | 0.866 | 0.957 | +0.090 | +0.048 to +0.141 | -0.001 to +0.187 | PatchCore better |
+| **Mean** | 0.864 | 0.977 | +0.113 | +0.097 to +0.130 | +0.093 to +0.133 | PatchCore better |
 
 Verdicts: PatchCore better: 11, no clear difference: 4.
-Median CI width: paired 0.113, unpaired 0.140.
+Median CI width: paired 0.106, unpaired 0.144.
