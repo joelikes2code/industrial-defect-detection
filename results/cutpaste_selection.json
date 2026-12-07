@@ -8,6 +8,4164 @@
         128
       ],
       "epochs": [
+        200
+      ],
+      "categories": {
+        "carpet": {
+          "summary": {
+            "seeds": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.4
+            },
+            "seeds_where_choice_matters": 4,
+            "hits_where_choice_matters": 3,
+            "mean_regret": 0.0005617977528090013,
+            "mean_regret_default": 0.0024077046548956816,
+            "mean_regret_random": 0.006179775280898897,
+            "max_regret": 0.0016051364365970988,
+            "mean_spread": 0.012841091492776879,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 5
+            },
+            "test_best": {
+              "std_topk": 3,
+              "std_smoothmax": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0016051364365969878,
+              "regret_random": 0.005617977528089846,
+              "chance_hit": 0.25,
+              "spread": 0.013242375601926093,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0012038523274479074,
+              "regret_default": 0.0,
+              "regret_random": 0.005417335473515306,
+              "chance_hit": 0.25,
+              "spread": 0.012038523274478408,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0016051364365970988,
+              "regret_default": 0.0,
+              "regret_random": 0.002909309791332221,
+              "chance_hit": 0.25,
+              "spread": 0.005216693418940488,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0040128410914928025,
+              "regret_random": 0.008126003210272875,
+              "chance_hit": 0.25,
+              "spread": 0.016853932584269593,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.006420545746388617,
+              "regret_random": 0.008828250401284238,
+              "chance_hit": 0.25,
+              "spread": 0.016853932584269815,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "grid": {
+          "summary": {
+            "seeds": 5,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.6,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.2
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.009857978279030965,
+            "mean_regret_default": 0.006850459482038418,
+            "mean_regret_random": 0.006641604010025087,
+            "max_regret": 0.013366750208855471,
+            "mean_spread": 0.01370091896407688,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 5
+            },
+            "test_best": {
+              "raw_topk": 3,
+              "raw_smoothmax": 1,
+              "std_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.011695906432748648,
+              "regret_default": 0.005847953216374435,
+              "regret_random": 0.004385964912280799,
+              "chance_hit": 0.25,
+              "spread": 0.011695906432748648,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.013366750208855471,
+              "regret_default": 0.0016708437761068229,
+              "regret_random": 0.004385964912280688,
+              "chance_hit": 0.25,
+              "spread": 0.013366750208855471,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.011695906432748537,
+              "regret_default": 0.01754385964912275,
+              "regret_random": 0.010860484544695043,
+              "chance_hit": 0.25,
+              "spread": 0.01754385964912275,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.011695906432748537,
+              "regret_default": 0.009189640768588081,
+              "regret_random": 0.009189640768588109,
+              "chance_hit": 0.25,
+              "spread": 0.015873015873015817,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0008354218880536335,
+              "regret_default": 0.0,
+              "regret_random": 0.004385964912280799,
+              "chance_hit": 0.25,
+              "spread": 0.010025062656641714,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "leather": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 1.0,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 1.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 1.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.0,
+            "mean_regret_random": 0.0,
+            "max_regret": 0.0,
+            "mean_spread": 0.0,
+            "tie_decided": 2,
+            "picks": {
+              "raw_topk": 3,
+              "std_smoothmax": 1,
+              "std_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 5,
+              "raw_smoothmax": 5,
+              "std_topk": 5,
+              "std_smoothmax": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "tile": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 3,
+            "hits_where_choice_matters": 2,
+            "mean_regret": 0.0001443001443001135,
+            "mean_regret_default": 0.0012987012987012657,
+            "mean_regret_random": 0.005068542568542567,
+            "max_regret": 0.0007215007215005675,
+            "mean_spread": 0.010894660894660891,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 4,
+              "std_smoothmax": 1
+            },
+            "test_best": {
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0007215007215007896,
+              "regret_random": 0.005591630591630675,
+              "chance_hit": 0.25,
+              "spread": 0.012626262626262763,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0007215007215005675,
+              "regret_default": 0.0007215007215005675,
+              "regret_random": 0.006313131313131243,
+              "chance_hit": 0.25,
+              "spread": 0.01406926406926401,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0003607503607503393,
+              "regret_random": 0.004238816738816764,
+              "chance_hit": 0.25,
+              "spread": 0.009018759018759037,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.003968253968253954,
+              "regret_random": 0.004599567099567076,
+              "chance_hit": 0.25,
+              "spread": 0.008658008658008587,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0007215007215006786,
+              "regret_random": 0.004599567099567076,
+              "chance_hit": 0.25,
+              "spread": 0.010101010101010055,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "wood": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.2,
+              "raw_smoothmax": 0.4,
+              "std_topk": 0.4,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.000526315789473708,
+            "mean_regret_default": 0.002105263157894788,
+            "mean_regret_random": 0.001228070175438628,
+            "max_regret": 0.0008771929824562541,
+            "mean_spread": 0.0026315789473684735,
+            "tie_decided": 1,
+            "picks": {
+              "std_topk": 4,
+              "std_smoothmax": 1
+            },
+            "test_best": {
+              "raw_smoothmax": 2,
+              "std_topk": 2,
+              "raw_topk": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0008771929824561431,
+              "regret_default": 0.0008771929824561431,
+              "regret_random": 0.0010964912280701788,
+              "chance_hit": 0.25,
+              "spread": 0.0017543859649122862,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0017543859649122862,
+              "regret_random": 0.0015350877192982504,
+              "chance_hit": 0.25,
+              "spread": 0.0035087719298245723,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.0008771929824561431,
+              "regret_default": 0.0026315789473684292,
+              "regret_random": 0.0010964912280701788,
+              "chance_hit": 0.25,
+              "spread": 0.0026315789473684292,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.004385964912280826,
+              "regret_random": 0.0019736842105263774,
+              "chance_hit": 0.25,
+              "spread": 0.004385964912280826,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0008771929824562541,
+              "regret_default": 0.0008771929824562541,
+              "regret_random": 0.0004385964912281548,
+              "chance_hit": 0.25,
+              "spread": 0.0008771929824562541,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "bottle": {
+          "summary": {
+            "seeds": 5,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "chance_hit_rate": 0.35,
+            "fixed_hit_rate": {
+              "raw_topk": 0.4,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0014285714285713791,
+            "mean_regret_default": 0.0014285714285713791,
+            "mean_regret_random": 0.0012301587301586981,
+            "max_regret": 0.0015873015873015817,
+            "mean_spread": 0.0025396825396824863,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 5
+            },
+            "test_best": {
+              "std_topk": 5,
+              "raw_topk": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0015873015873015817,
+              "regret_default": 0.0015873015873015817,
+              "regret_random": 0.0009920634920634885,
+              "chance_hit": 0.25,
+              "spread": 0.0015873015873015817,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0007936507936507908,
+              "regret_default": 0.0007936507936507908,
+              "regret_random": 0.0009920634920634885,
+              "chance_hit": 0.5,
+              "spread": 0.0031746031746031633,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0015873015873014706,
+              "regret_default": 0.0015873015873014706,
+              "regret_random": 0.0013888888888888007,
+              "chance_hit": 0.25,
+              "spread": 0.0023809523809522615,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0015873015873014706,
+              "regret_default": 0.0015873015873014706,
+              "regret_random": 0.000992063492063433,
+              "chance_hit": 0.5,
+              "spread": 0.0023809523809522615,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0015873015873015817,
+              "regret_default": 0.0015873015873015817,
+              "regret_random": 0.0017857142857142794,
+              "chance_hit": 0.25,
+              "spread": 0.0031746031746031633,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "cable": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.3,
+            "fixed_hit_rate": {
+              "raw_topk": 0.6,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0024737631184408083,
+            "mean_regret_default": 0.004535232383808108,
+            "mean_regret_random": 0.0029329085457271585,
+            "max_regret": 0.005809595202398876,
+            "mean_spread": 0.0060344827586207295,
+            "tie_decided": 4,
+            "picks": {
+              "std_smoothmax": 3,
+              "raw_topk": 2
+            },
+            "test_best": {
+              "raw_topk": 3,
+              "std_topk": 3
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.004497751124437732,
+              "regret_random": 0.00220202398800598,
+              "chance_hit": 0.25,
+              "spread": 0.004497751124437732,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002248875562218977,
+              "regret_default": 0.002248875562218977,
+              "regret_random": 0.0034201649175412963,
+              "chance_hit": 0.25,
+              "spread": 0.008620689655172598,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.005809595202398876,
+              "regret_default": 0.005809595202398876,
+              "regret_random": 0.002811094452773638,
+              "chance_hit": 0.5,
+              "spread": 0.005809595202398876,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.004310344827586188,
+              "regret_default": 0.004310344827586188,
+              "regret_random": 0.0032327586206896686,
+              "chance_hit": 0.25,
+              "spread": 0.005434782608695676,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.005809595202398765,
+              "regret_random": 0.0029985007496252103,
+              "chance_hit": 0.25,
+              "spread": 0.005809595202398765,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "capsule": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.8
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 7.977662544873531e-05,
+            "mean_regret_default": 7.977662544873531e-05,
+            "mean_regret_random": 0.0021539688871160534,
+            "max_regret": 0.0003988831272436766,
+            "mean_spread": 0.004786597526924586,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 5
+            },
+            "test_best": {
+              "std_smoothmax": 4,
+              "raw_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0003988831272436766,
+              "regret_default": 0.0003988831272436766,
+              "regret_random": 0.002792181890705986,
+              "chance_hit": 0.25,
+              "spread": 0.005983246908655704,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.001794974072596739,
+              "chance_hit": 0.25,
+              "spread": 0.0035899481451935333,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0016952532907857643,
+              "chance_hit": 0.25,
+              "spread": 0.002792181890705958,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0017949740725967112,
+              "chance_hit": 0.25,
+              "spread": 0.0043877143996808865,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0026924611088950667,
+              "chance_hit": 0.25,
+              "spread": 0.007179896290386845,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "hazelnut": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.4,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.001642857142857146,
+            "mean_regret_default": 0.003714285714285781,
+            "mean_regret_random": 0.0026964285714286052,
+            "max_regret": 0.0035714285714285587,
+            "mean_spread": 0.00578571428571435,
+            "tie_decided": 1,
+            "picks": {
+              "raw_topk": 3,
+              "raw_smoothmax": 1,
+              "std_topk": 1
+            },
+            "test_best": {
+              "std_topk": 3,
+              "raw_topk": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0025000000000000577,
+              "regret_default": 0.0007142857142857784,
+              "regret_random": 0.0017857142857143349,
+              "chance_hit": 0.25,
+              "spread": 0.003928571428571503,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.0035714285714285587,
+              "regret_default": 0.00642857142857145,
+              "regret_random": 0.003124999999999989,
+              "chance_hit": 0.25,
+              "spread": 0.00642857142857145,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002142857142857113,
+              "regret_default": 0.0028571428571428914,
+              "regret_random": 0.002142857142857141,
+              "chance_hit": 0.25,
+              "spread": 0.0035714285714285587,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0071428571428572285,
+              "regret_random": 0.003035714285714336,
+              "chance_hit": 0.25,
+              "spread": 0.0071428571428572285,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0014285714285715567,
+              "regret_random": 0.003392857142857225,
+              "chance_hit": 0.25,
+              "spread": 0.007857142857143007,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "metal_nut": {
+          "summary": {
+            "seeds": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "chance_hit_rate": 0.3,
+            "fixed_hit_rate": {
+              "raw_topk": 0.2,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.2,
+              "std_smoothmax": 0.6
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0007820136852394688,
+            "mean_regret_default": 0.0007820136852394688,
+            "mean_regret_random": 0.0014418377321603227,
+            "max_regret": 0.0019550342130987275,
+            "mean_spread": 0.0029325513196480912,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 5
+            },
+            "test_best": {
+              "std_smoothmax": 3,
+              "std_topk": 1,
+              "raw_smoothmax": 1,
+              "raw_topk": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0010997067448680342,
+              "chance_hit": 0.25,
+              "spread": 0.0019550342130987275,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0012218963831867324,
+              "chance_hit": 0.5,
+              "spread": 0.0029325513196480912,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0019550342130987275,
+              "regret_default": 0.0019550342130987275,
+              "regret_random": 0.0015884652981427438,
+              "chance_hit": 0.25,
+              "spread": 0.0024437927663734094,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.0019550342130986165,
+              "regret_default": 0.0019550342130986165,
+              "regret_random": 0.0008553274682306378,
+              "chance_hit": 0.25,
+              "spread": 0.0019550342130986165,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.002443792766373465,
+              "chance_hit": 0.25,
+              "spread": 0.005376344086021612,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "pill": {
+          "summary": {
+            "seeds": 5,
+            "hits": 1,
+            "hit_rate": 0.2,
+            "chance_hit_rate": 0.3,
+            "fixed_hit_rate": {
+              "raw_topk": 0.4,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.2
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0018003273322421797,
+            "mean_regret_default": 0.0028368794326240733,
+            "mean_regret_random": 0.0022094926350245403,
+            "max_regret": 0.003273322422258529,
+            "mean_spread": 0.004364429896344779,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 4,
+              "raw_topk": 1
+            },
+            "test_best": {
+              "std_topk": 3,
+              "raw_topk": 2,
+              "std_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0015684669939989848,
+              "chance_hit": 0.25,
+              "spread": 0.0030005455537371883,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002454991816693841,
+              "regret_default": 0.002454991816693841,
+              "regret_random": 0.0012956901254773112,
+              "chance_hit": 0.5,
+              "spread": 0.0027277686852154037,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002454991816693841,
+              "regret_default": 0.002454991816693841,
+              "regret_random": 0.0023186033824331154,
+              "chance_hit": 0.25,
+              "spread": 0.004909983633387793,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.003273322422258529,
+              "regret_default": 0.003273322422258529,
+              "regret_random": 0.002182214948172334,
+              "chance_hit": 0.25,
+              "spread": 0.003273322422258529,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0008183306055646877,
+              "regret_default": 0.006001091107474155,
+              "regret_random": 0.003682487725040956,
+              "chance_hit": 0.25,
+              "spread": 0.007910529187124982,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "screw": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.4,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 1,
+            "hits_where_choice_matters": 1,
+            "mean_regret": 0.003566304570608736,
+            "mean_regret_default": 0.00573888091822099,
+            "mean_regret_random": 0.002766960442713684,
+            "max_regret": 0.008608321377331474,
+            "mean_spread": 0.00594384095101459,
+            "tie_decided": 3,
+            "picks": {
+              "std_smoothmax": 3,
+              "std_topk": 2
+            },
+            "test_best": {
+              "std_topk": 3,
+              "raw_topk": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.007378561180569787,
+              "regret_default": 0.007378561180569787,
+              "regret_random": 0.003279360524697711,
+              "chance_hit": 0.25,
+              "spread": 0.007378561180569787,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.001844640295142419,
+              "regret_default": 0.001844640295142419,
+              "regret_random": 0.0008710801393728429,
+              "chance_hit": 0.25,
+              "spread": 0.001844640295142419,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.009018241442918629,
+              "regret_random": 0.005072760811641708,
+              "chance_hit": 0.25,
+              "spread": 0.010043041606886627,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.008608321377331474,
+              "regret_default": 0.008608321377331474,
+              "regret_random": 0.0036892805902848935,
+              "chance_hit": 0.25,
+              "spread": 0.008608321377331474,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.001844640295142641,
+              "regret_random": 0.000922320147571265,
+              "chance_hit": 0.25,
+              "spread": 0.001844640295142641,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "toothbrush": {
+          "summary": {
+            "seeds": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "chance_hit_rate": 0.6,
+            "fixed_hit_rate": {
+              "raw_topk": 0.6,
+              "raw_smoothmax": 0.4,
+              "std_topk": 0.8,
+              "std_smoothmax": 0.6
+            },
+            "seeds_where_choice_matters": 1,
+            "hits_where_choice_matters": 1,
+            "mean_regret": 0.0016666666666666607,
+            "mean_regret_default": 0.0016666666666666607,
+            "mean_regret_random": 0.0025000000000000022,
+            "max_regret": 0.005555555555555647,
+            "mean_spread": 0.005555555555555536,
+            "tie_decided": 4,
+            "picks": {
+              "std_smoothmax": 4,
+              "raw_smoothmax": 1
+            },
+            "test_best": {
+              "std_topk": 4,
+              "raw_topk": 3,
+              "std_smoothmax": 3,
+              "raw_smoothmax": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002777777777777657,
+              "regret_default": 0.002777777777777657,
+              "regret_random": 0.0006944444444444142,
+              "chance_hit": 0.75,
+              "spread": 0.002777777777777657,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.002777777777777768,
+              "chance_hit": 0.5,
+              "spread": 0.005555555555555536,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.005555555555555536,
+              "chance_hit": 0.5,
+              "spread": 0.01388888888888884,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.005555555555555647,
+              "regret_default": 0.005555555555555647,
+              "regret_random": 0.003472222222222293,
+              "chance_hit": 0.25,
+              "spread": 0.005555555555555647,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "transistor": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.8,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 1,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.004833333333333379,
+            "mean_regret_default": 0.009416666666666717,
+            "mean_regret_random": 0.004458333333333347,
+            "max_regret": 0.015416666666666745,
+            "mean_spread": 0.009416666666666717,
+            "tie_decided": 3,
+            "picks": {
+              "raw_topk": 3,
+              "std_smoothmax": 2
+            },
+            "test_best": {
+              "raw_topk": 4,
+              "raw_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.015416666666666745,
+              "regret_default": 0.015416666666666745,
+              "regret_random": 0.006458333333333344,
+              "chance_hit": 0.25,
+              "spread": 0.015416666666666745,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.0004166666666667318,
+              "regret_default": 0.0050000000000000044,
+              "regret_random": 0.0025000000000000022,
+              "chance_hit": 0.25,
+              "spread": 0.0050000000000000044,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.009166666666666767,
+              "regret_random": 0.0043750000000000455,
+              "chance_hit": 0.25,
+              "spread": 0.009166666666666767,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.008333333333333415,
+              "regret_default": 0.008333333333333415,
+              "regret_random": 0.004375000000000018,
+              "chance_hit": 0.25,
+              "spread": 0.008333333333333415,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.009166666666666656,
+              "regret_random": 0.004583333333333328,
+              "chance_hit": 0.25,
+              "spread": 0.009166666666666656,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        },
+        "zipper": {
+          "summary": {
+            "seeds": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "chance_hit_rate": 0.3,
+            "fixed_hit_rate": {
+              "raw_topk": 0.8,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.4,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0012079831932773066,
+            "mean_regret_default": 0.0019432773109243628,
+            "mean_regret_random": 0.0009716386554621814,
+            "max_regret": 0.003939075630252087,
+            "mean_spread": 0.00225840336134453,
+            "tie_decided": 4,
+            "picks": {
+              "std_smoothmax": 2,
+              "raw_topk": 2,
+              "std_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 4,
+              "std_topk": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.0021008403361344463,
+              "regret_default": 0.0021008403361344463,
+              "regret_random": 0.001313025210084029,
+              "chance_hit": 0.25,
+              "spread": 0.002626050420168058,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.001313025210084029,
+              "regret_random": 0.0009191176470588203,
+              "chance_hit": 0.25,
+              "spread": 0.0018382352941176405,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.003939075630252087,
+              "regret_default": 0.003939075630252087,
+              "regret_random": 0.0015099789915966333,
+              "chance_hit": 0.25,
+              "spread": 0.003939075630252087,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0005252100840336116,
+              "regret_random": 0.0003939075630252087,
+              "chance_hit": 0.5,
+              "spread": 0.0010504201680672232,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0018382352941176405,
+              "regret_random": 0.0007221638655462159,
+              "chance_hit": 0.25,
+              "spread": 0.0018382352941176405,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 128,
+          "epochs": 200
+        }
+      },
+      "pooled": {
+        "seeds": 75,
+        "hits": 36,
+        "hit_rate": 0.48,
+        "chance_hit_rate": 0.3433333333333333,
+        "fixed_hit_rate": {
+          "raw_topk": 0.4266666666666667,
+          "raw_smoothmax": 0.17333333333333334,
+          "std_topk": 0.52,
+          "std_smoothmax": 0.25333333333333335
+        },
+        "seeds_where_choice_matters": 15,
+        "hits_where_choice_matters": 7,
+        "mean_regret": 0.0020381326041533057,
+        "mean_regret_default": 0.0029869586283990954,
+        "mean_regret_random": 0.0028319813045353183,
+        "max_regret": 0.015416666666666745,
+        "mean_spread": 0.005979078344026634,
+        "tie_decided": 42,
+        "picks": {
+          "std_smoothmax": 36,
+          "std_topk": 23,
+          "raw_topk": 14,
+          "raw_smoothmax": 2
+        },
+        "test_best": {
+          "std_topk": 39,
+          "raw_topk": 32,
+          "std_smoothmax": 19,
+          "raw_smoothmax": 13
+        }
+      }
+    },
+    {
+      "run": "results/256px",
+      "default_method": "std_smoothmax",
+      "img_size": [
+        256
+      ],
+      "epochs": [
+        200
+      ],
+      "categories": {
+        "carpet": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 5,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.016693418940609894,
+            "mean_regret_random": 0.012058587479935762,
+            "max_regret": 0.0,
+            "mean_spread": 0.025682182985553737,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 5
+            },
+            "test_best": {
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.017255216693418785,
+              "regret_random": 0.01324237560192612,
+              "chance_hit": 0.25,
+              "spread": 0.028491171749598698,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.017656500802568198,
+              "regret_random": 0.01454654895666127,
+              "chance_hit": 0.25,
+              "spread": 0.03089887640449429,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.012439807383627599,
+              "regret_random": 0.0082263242375602,
+              "chance_hit": 0.25,
+              "spread": 0.015248796147672605,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.015650080256821797,
+              "regret_random": 0.011135634028892422,
+              "chance_hit": 0.25,
+              "spread": 0.02528089887640439,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.020465489566613093,
+              "regret_random": 0.013142054574638795,
+              "chance_hit": 0.25,
+              "spread": 0.028491171749598698,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "grid": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 2,
+            "mean_regret": 0.004010025062656597,
+            "mean_regret_default": 0.05497076023391807,
+            "mean_regret_random": 0.027485380116959036,
+            "max_regret": 0.014202172096908772,
+            "mean_spread": 0.05497076023391807,
+            "tie_decided": 1,
+            "picks": {
+              "raw_topk": 3,
+              "std_topk": 2
+            },
+            "test_best": {
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.05096073517126143,
+              "regret_random": 0.027568922305764382,
+              "chance_hit": 0.25,
+              "spread": 0.05096073517126143,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.05680868838763575,
+              "regret_random": 0.027151211361737704,
+              "chance_hit": 0.25,
+              "spread": 0.05680868838763575,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.014202172096908772,
+              "regret_default": 0.05096073517126143,
+              "regret_random": 0.027360066833750973,
+              "chance_hit": 0.25,
+              "spread": 0.05096073517126143,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.005012531328320691,
+              "regret_default": 0.04427736006683369,
+              "regret_random": 0.021303258145363352,
+              "chance_hit": 0.25,
+              "spread": 0.04427736006683369,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0008354218880535225,
+              "regret_default": 0.07184628237259805,
+              "regret_random": 0.034043441938178765,
+              "chance_hit": 0.25,
+              "spread": 0.07184628237259805,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "leather": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 0.35,
+            "fixed_hit_rate": {
+              "raw_topk": 0.4,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.003192934782608714,
+            "mean_regret_random": 0.0023777173913043627,
+            "max_regret": 0.0,
+            "mean_spread": 0.005298913043478315,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 4,
+              "raw_topk": 1
+            },
+            "test_best": {
+              "std_topk": 5,
+              "raw_topk": 2
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0030570652173912416,
+              "regret_random": 0.0030570652173912694,
+              "chance_hit": 0.25,
+              "spread": 0.0078125,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0037364130434782705,
+              "regret_random": 0.002207880434782622,
+              "chance_hit": 0.25,
+              "spread": 0.004755434782608758,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0023777173913044347,
+              "regret_random": 0.0011888586956522174,
+              "chance_hit": 0.5,
+              "spread": 0.0023777173913044347,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.005774456521739135,
+              "regret_random": 0.004755434782608703,
+              "chance_hit": 0.25,
+              "spread": 0.009850543478260865,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0010190217391304879,
+              "regret_random": 0.0006793478260870012,
+              "chance_hit": 0.5,
+              "spread": 0.0016983695652175168,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "tile": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 5,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.01746031746031749,
+            "mean_regret_random": 0.011742424242424249,
+            "max_regret": 0.0,
+            "mean_spread": 0.026118326118326117,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 5
+            },
+            "test_best": {
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.017316017316017285,
+              "regret_random": 0.011093073593073571,
+              "chance_hit": 0.25,
+              "spread": 0.024891774891774854,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.024891774891774965,
+              "regret_random": 0.016323953823953852,
+              "chance_hit": 0.25,
+              "spread": 0.03571428571428581,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.016233766233766267,
+              "regret_random": 0.009469696969696989,
+              "chance_hit": 0.25,
+              "spread": 0.019841269841269882,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.013708513708513781,
+              "regret_random": 0.01253607503607504,
+              "chance_hit": 0.25,
+              "spread": 0.029942279942279826,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.015151515151515138,
+              "regret_random": 0.009289321789321792,
+              "chance_hit": 0.25,
+              "spread": 0.02020202020202022,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "wood": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.5,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0010526315789473495,
+            "mean_regret_default": 0.0050877192982455854,
+            "mean_regret_random": 0.0027192982456140215,
+            "max_regret": 0.0052631578947367474,
+            "mean_spread": 0.0057894736842105,
+            "tie_decided": 2,
+            "picks": {
+              "raw_topk": 3,
+              "std_smoothmax": 1,
+              "std_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 5,
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0052631578947367474,
+              "regret_default": 0.0052631578947367474,
+              "regret_random": 0.0026315789473683737,
+              "chance_hit": 0.5,
+              "spread": 0.0052631578947367474,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0026315789473684292,
+              "regret_random": 0.0017543859649122862,
+              "chance_hit": 0.5,
+              "spread": 0.004385964912280715,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.004385964912280715,
+              "regret_random": 0.0021929824561403577,
+              "chance_hit": 0.5,
+              "spread": 0.004385964912280715,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0061403508771928905,
+              "regret_random": 0.003508771929824517,
+              "chance_hit": 0.5,
+              "spread": 0.007894736842105177,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.007017543859649145,
+              "regret_random": 0.0035087719298245723,
+              "chance_hit": 0.5,
+              "spread": 0.007017543859649145,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "bottle": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.9,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.8,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.8
+            },
+            "seeds_where_choice_matters": 0,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.0003174603174603163,
+            "mean_regret_default": 0.0003174603174603163,
+            "mean_regret_random": 0.0001984126984126977,
+            "max_regret": 0.0015873015873015817,
+            "mean_spread": 0.0004761904761904745,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 4,
+              "raw_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 5,
+              "std_topk": 5,
+              "raw_smoothmax": 4,
+              "std_smoothmax": 4
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.0015873015873015817,
+              "regret_default": 0.0015873015873015817,
+              "regret_random": 0.0009920634920634885,
+              "chance_hit": 0.5,
+              "spread": 0.0023809523809523725,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk",
+                "std_smoothmax"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0,
+              "regret_random": 0.0,
+              "chance_hit": 1.0,
+              "spread": 0.0,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": true
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "cable": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.8,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 4,
+            "mean_regret": 0.0005247376311843909,
+            "mean_regret_default": 0.03399550224887553,
+            "mean_regret_random": 0.017400674662668626,
+            "max_regret": 0.002623688155921955,
+            "mean_spread": 0.03497001499250372,
+            "tie_decided": 0,
+            "picks": {
+              "raw_topk": 5
+            },
+            "test_best": {
+              "raw_topk": 4,
+              "raw_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03504497751124436,
+              "regret_random": 0.01681971514242875,
+              "chance_hit": 0.25,
+              "spread": 0.03504497751124436,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03673163418290837,
+              "regret_random": 0.019630809595202248,
+              "chance_hit": 0.25,
+              "spread": 0.0408545727136429,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03954272863568231,
+              "regret_random": 0.020099325337331386,
+              "chance_hit": 0.25,
+              "spread": 0.03954272863568231,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.002623688155921955,
+              "regret_default": 0.02717391304347827,
+              "regret_random": 0.014336581709145396,
+              "chance_hit": 0.25,
+              "spread": 0.02754872563718136,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03148425787106435,
+              "regret_random": 0.016116941529235346,
+              "chance_hit": 0.25,
+              "spread": 0.03185907046476766,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "capsule": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 1.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 5,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.03270841643398483,
+            "mean_regret_random": 0.019884323893099326,
+            "max_regret": 0.0,
+            "mean_spread": 0.038930993218986874,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 5
+            },
+            "test_best": {
+              "std_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03031511767052253,
+              "regret_random": 0.018149182289589172,
+              "chance_hit": 0.25,
+              "spread": 0.036298364579178344,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03390506581571606,
+              "regret_random": 0.020841643398484294,
+              "chance_hit": 0.25,
+              "spread": 0.04228161148783416,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.033506182688472164,
+              "regret_random": 0.019944156362185855,
+              "chance_hit": 0.25,
+              "spread": 0.03948942959712809,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03629836457917823,
+              "regret_random": 0.020741922616673264,
+              "chance_hit": 0.25,
+              "spread": 0.0370961308336657,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.029517351416035176,
+              "regret_random": 0.019744714798564045,
+              "chance_hit": 0.25,
+              "spread": 0.03948942959712809,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "hazelnut": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 2,
+            "mean_regret": 0.004714285714285715,
+            "mean_regret_default": 0.02935714285714286,
+            "mean_regret_random": 0.01239285714285715,
+            "max_regret": 0.015000000000000013,
+            "mean_spread": 0.02935714285714286,
+            "tie_decided": 0,
+            "picks": {
+              "std_topk": 2,
+              "raw_topk": 2,
+              "raw_smoothmax": 1
+            },
+            "test_best": {
+              "raw_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.004285714285714337,
+              "regret_default": 0.03214285714285714,
+              "regret_random": 0.013482142857142887,
+              "chance_hit": 0.25,
+              "spread": 0.03214285714285714,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.0267857142857143,
+              "regret_random": 0.011875000000000024,
+              "chance_hit": 0.25,
+              "spread": 0.0267857142857143,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.015000000000000013,
+              "regret_default": 0.028214285714285747,
+              "regret_random": 0.011517857142857163,
+              "chance_hit": 0.25,
+              "spread": 0.028214285714285747,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.004285714285714226,
+              "regret_default": 0.026071428571428523,
+              "regret_random": 0.01062499999999994,
+              "chance_hit": 0.25,
+              "spread": 0.026071428571428523,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.033571428571428585,
+              "regret_random": 0.014464285714285735,
+              "chance_hit": 0.25,
+              "spread": 0.033571428571428585,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "metal_nut": {
+          "summary": {
+            "seeds": 5,
+            "hits": 1,
+            "hit_rate": 0.2,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 1,
+            "mean_regret": 0.012023460410557196,
+            "mean_regret_default": 0.014467253176930605,
+            "mean_regret_random": 0.007111436950146638,
+            "max_regret": 0.016617790811339184,
+            "mean_spread": 0.014467253176930605,
+            "tie_decided": 5,
+            "picks": {
+              "std_smoothmax": 4,
+              "raw_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.016617790811339184,
+              "regret_default": 0.016617790811339184,
+              "regret_random": 0.008186705767350921,
+              "chance_hit": 0.25,
+              "spread": 0.016617790811339184,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.012707722385141729,
+              "regret_default": 0.012707722385141729,
+              "regret_random": 0.006964809384164272,
+              "chance_hit": 0.25,
+              "spread": 0.012707722385141729,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.015151515151515138,
+              "regret_default": 0.015151515151515138,
+              "regret_random": 0.007331378299120228,
+              "chance_hit": 0.25,
+              "spread": 0.015151515151515138,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.01564027370478993,
+              "regret_default": 0.01564027370478993,
+              "regret_random": 0.007820136852394965,
+              "chance_hit": 0.25,
+              "spread": 0.01564027370478993,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.012218963831867047,
+              "regret_random": 0.005254154447702802,
+              "chance_hit": 0.25,
+              "spread": 0.012218963831867047,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "pill": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 4,
+            "mean_regret": 0.0051282051282051325,
+            "mean_regret_default": 0.025259138025095496,
+            "mean_regret_random": 0.011688488816148406,
+            "max_regret": 0.02564102564102566,
+            "mean_spread": 0.025259138025095496,
+            "tie_decided": 5,
+            "picks": {
+              "raw_topk": 4,
+              "std_smoothmax": 1
+            },
+            "test_best": {
+              "raw_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.02564102564102566,
+              "regret_default": 0.02564102564102566,
+              "regret_random": 0.0131614839061647,
+              "chance_hit": 0.25,
+              "spread": 0.02564102564102566,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.015548281505728179,
+              "regret_random": 0.006819421713038676,
+              "chance_hit": 0.25,
+              "spread": 0.015548281505728179,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.030278232405892003,
+              "regret_random": 0.013707037643207881,
+              "chance_hit": 0.25,
+              "spread": 0.030278232405892003,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03436988543371533,
+              "regret_random": 0.016025641025641135,
+              "chance_hit": 0.25,
+              "spread": 0.03436988543371533,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.020458265139116305,
+              "regret_random": 0.008728859792689642,
+              "chance_hit": 0.25,
+              "spread": 0.020458265139116305,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "screw": {
+          "summary": {
+            "seeds": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 0.2,
+              "raw_smoothmax": 0.2,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 3,
+            "hits_where_choice_matters": 2,
+            "mean_regret": 0.003361344537815092,
+            "mean_regret_default": 0.013937282229965242,
+            "mean_regret_random": 0.009141217462594803,
+            "max_regret": 0.007173601147776099,
+            "mean_spread": 0.016560770649723323,
+            "tie_decided": 0,
+            "picks": {
+              "raw_topk": 4,
+              "std_topk": 1
+            },
+            "test_best": {
+              "std_topk": 3,
+              "raw_topk": 1,
+              "raw_smoothmax": 1
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.013937282229965375,
+              "regret_random": 0.008557081369133107,
+              "chance_hit": 0.25,
+              "spread": 0.013937282229965375,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.004714080754252947,
+              "regret_default": 0.004304160688665792,
+              "regret_random": 0.0035355605656897104,
+              "chance_hit": 0.25,
+              "spread": 0.005124000819840102,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.004919040787046414,
+              "regret_default": 0.039762246361959463,
+              "regret_random": 0.02208444353351094,
+              "chance_hit": 0.25,
+              "spread": 0.04365648698503788,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.007173601147776099,
+              "regret_default": 0.001434720229555153,
+              "regret_random": 0.004252920680467259,
+              "chance_hit": 0.25,
+              "spread": 0.008403361344537785,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_topk",
+              "test_best": [
+                "std_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.010248001639680426,
+              "regret_random": 0.007276081164172998,
+              "chance_hit": 0.25,
+              "spread": 0.011682721869235468,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "toothbrush": {
+          "summary": {
+            "seeds": 5,
+            "hits": 0,
+            "hit_rate": 0.0,
+            "chance_hit_rate": 0.45,
+            "fixed_hit_rate": {
+              "raw_topk": 0.6,
+              "raw_smoothmax": 0.6,
+              "std_topk": 0.6,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 1,
+            "hits_where_choice_matters": 0,
+            "mean_regret": 0.008333333333333326,
+            "mean_regret_default": 0.008333333333333326,
+            "mean_regret_random": 0.004305555555555551,
+            "max_regret": 0.022222222222222254,
+            "mean_spread": 0.00888888888888888,
+            "tie_decided": 4,
+            "picks": {
+              "std_smoothmax": 4,
+              "raw_topk": 1
+            },
+            "test_best": {
+              "raw_smoothmax": 3,
+              "std_topk": 3,
+              "raw_topk": 3
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_smoothmax"
+              ],
+              "hit": false,
+              "regret": 0.005555555555555536,
+              "regret_default": 0.005555555555555536,
+              "regret_random": 0.005555555555555536,
+              "chance_hit": 0.25,
+              "spread": 0.008333333333333304,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_smoothmax",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.005555555555555536,
+              "regret_default": 0.005555555555555536,
+              "regret_random": 0.002777777777777768,
+              "chance_hit": 0.5,
+              "spread": 0.005555555555555536,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": false,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.002777777777777768,
+              "regret_default": 0.002777777777777768,
+              "regret_random": 0.001388888888888884,
+              "chance_hit": 0.5,
+              "spread": 0.002777777777777768,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk",
+                "raw_smoothmax",
+                "std_topk"
+              ],
+              "hit": false,
+              "regret": 0.005555555555555536,
+              "regret_default": 0.005555555555555536,
+              "regret_random": 0.001388888888888884,
+              "chance_hit": 0.75,
+              "spread": 0.005555555555555536,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": true,
+                "std_topk": true,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "std_smoothmax",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.022222222222222254,
+              "regret_default": 0.022222222222222254,
+              "regret_random": 0.010416666666666685,
+              "chance_hit": 0.25,
+              "spread": 0.022222222222222254,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "transistor": {
+          "summary": {
+            "seeds": 5,
+            "hits": 4,
+            "hit_rate": 0.8,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 4,
+            "mean_regret": 0.0012500000000000178,
+            "mean_regret_default": 0.02691666666666672,
+            "mean_regret_random": 0.014479166666666664,
+            "max_regret": 0.006250000000000089,
+            "mean_spread": 0.02691666666666672,
+            "tie_decided": 0,
+            "picks": {
+              "raw_topk": 4,
+              "std_topk": 1
+            },
+            "test_best": {
+              "raw_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.03374999999999995,
+              "regret_random": 0.017083333333333256,
+              "chance_hit": 0.25,
+              "spread": 0.03374999999999995,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "std_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": false,
+              "regret": 0.006250000000000089,
+              "regret_default": 0.03083333333333338,
+              "regret_random": 0.015729166666666683,
+              "chance_hit": 0.25,
+              "spread": 0.03083333333333338,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.02416666666666678,
+              "regret_random": 0.01375000000000004,
+              "chance_hit": 0.25,
+              "spread": 0.02416666666666678,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.026666666666666727,
+              "regret_random": 0.014479166666666682,
+              "chance_hit": 0.25,
+              "spread": 0.026666666666666727,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.019166666666666776,
+              "regret_random": 0.011354166666666665,
+              "chance_hit": 0.25,
+              "spread": 0.019166666666666776,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        },
+        "zipper": {
+          "summary": {
+            "seeds": 5,
+            "hits": 5,
+            "hit_rate": 1.0,
+            "chance_hit_rate": 0.25,
+            "fixed_hit_rate": {
+              "raw_topk": 1.0,
+              "raw_smoothmax": 0.0,
+              "std_topk": 0.0,
+              "std_smoothmax": 0.0
+            },
+            "seeds_where_choice_matters": 5,
+            "hits_where_choice_matters": 5,
+            "mean_regret": 0.0,
+            "mean_regret_default": 0.02100840336134453,
+            "mean_regret_random": 0.010123424369747886,
+            "max_regret": 0.0,
+            "mean_spread": 0.02100840336134453,
+            "tie_decided": 1,
+            "picks": {
+              "raw_topk": 5
+            },
+            "test_best": {
+              "raw_topk": 5
+            }
+          },
+          "per_seed": [
+            {
+              "seed": 0,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.014705882352941235,
+              "regret_random": 0.006696428571428575,
+              "chance_hit": 0.25,
+              "spread": 0.014705882352941235,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 1,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.023371848739495715,
+              "regret_random": 0.011554621848739427,
+              "chance_hit": 0.25,
+              "spread": 0.023371848739495715,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 2,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.016018907563025264,
+              "regret_random": 0.007878151260504257,
+              "chance_hit": 0.25,
+              "spread": 0.016018907563025264,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 3,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.02678571428571419,
+              "regret_random": 0.012933298319327685,
+              "chance_hit": 0.25,
+              "spread": 0.02678571428571419,
+              "tie": false,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            },
+            {
+              "seed": 4,
+              "selected": "raw_topk",
+              "test_best": [
+                "raw_topk"
+              ],
+              "hit": true,
+              "regret": 0.0,
+              "regret_default": 0.024159663865546244,
+              "regret_random": 0.011554621848739483,
+              "chance_hit": 0.25,
+              "spread": 0.024159663865546244,
+              "tie": true,
+              "fixed_hit": {
+                "raw_topk": true,
+                "raw_smoothmax": false,
+                "std_topk": false,
+                "std_smoothmax": false
+              }
+            }
+          ],
+          "img_size": 256,
+          "epochs": 200
+        }
+      },
+      "pooled": {
+        "seeds": 75,
+        "hits": 52,
+        "hit_rate": 0.6933333333333334,
+        "chance_hit_rate": 0.33,
+        "fixed_hit_rate": {
+          "raw_topk": 0.6,
+          "raw_smoothmax": 0.12,
+          "std_topk": 0.5466666666666666,
+          "std_smoothmax": 0.05333333333333334
+        },
+        "seeds_where_choice_matters": 54,
+        "hits_where_choice_matters": 39,
+        "mean_regret": 0.002714365580963009,
+        "mean_regret_default": 0.020247049957766616,
+        "mean_regret_random": 0.01087393104627568,
+        "max_regret": 0.02564102564102566,
+        "mean_spread": 0.02231300789193068,
+        "tie_decided": 23,
+        "picks": {
+          "raw_topk": 34,
+          "std_topk": 26,
+          "std_smoothmax": 14,
+          "raw_smoothmax": 1
+        },
+        "test_best": {
+          "raw_topk": 45,
+          "std_topk": 41,
+          "raw_smoothmax": 9,
+          "std_smoothmax": 4
+        }
+      }
+    },
+    {
+      "run": "results/archive_100ep_percentile/128px",
+      "default_method": "std_smoothmax",
+      "img_size": [
+        128
+      ],
+      "epochs": [
         100
       ],
       "categories": {
@@ -2085,7 +6243,7 @@
       }
     },
     {
-      "run": "results/256px",
+      "run": "results/archive_100ep_percentile/256px",
       "default_method": "std_smoothmax",
       "img_size": [
         256
