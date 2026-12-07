@@ -382,3 +382,22 @@ def test_demo_checkpoint_round_trip_and_analysis(mvtec_root, tmp_path):
     image = Image.open(next((mvtec_root / "widget" / "test" / "broken").glob("*.png")))
     overlay, score, defect = analyze(image, enc, model, stats, thr, cfg, device)
     assert overlay.size == image.size and isinstance(score, float) and defect == (score > thr)
+
+
+def test_shift_analysis_separates_bulk_shift_from_exchangeable_scores():
+    from defect_detection.shift import analyze_category
+    cfg, rng = Config(), np.random.default_rng(0)
+
+    def metrics(offset):
+        cal = {str(s): rng.normal(size=50).tolist() for s in range(3)}
+        labels = [0] * 30 + [1] * 20
+        scores = {s: np.r_[rng.normal(offset, 1, 30), rng.normal(4, 1, 20)].tolist() for s in cal}
+        return {"calibration_scores": cal, "test_images": {"label": labels, "scores": scores}}
+
+    same = analyze_category(metrics(0.0), cfg, rng)
+    shifted = analyze_category(metrics(2.0), cfg, rng)
+    assert 0.35 < same["mean_shift_auc"] < 0.65 and same["verdict"] in ("ok", "noise")
+    assert shifted["mean_shift_auc"] > 0.8 and shifted["verdict"] == "shift"
+    assert shifted["median_fpr_p"] < 0.05 and shifted["flagged_good_images"]
+    assert shifted["mean_fpr_recalibrated"] < shifted["mean_fpr"]  # good test images in calibration help
+    assert same["expected_fpr"] == pytest.approx(2 / 51)  # n = 50: rank ceil(51 * 0.95) = 49
