@@ -185,10 +185,12 @@ The threshold rule is compared on the **same** runs, since every run now records
 - **The conformal threshold does what it promises where its assumption holds.** It is higher than the plain
   percentile (the percentile interpolates below the order statistic the guarantee needs), so the false-positive rate
   falls in 58 of the 60 run × category cells and ties in the other 2, at the cost of 4–5 points of recall.
-- **The remaining excess is probably a validation/test shift, not sample size.** The mean is still above 5% because
-  of a few categories: leather and carpet (both methods), wood, toothbrush, and hazelnut at 256 px. The likely
-  reason, *not yet tested*, is that their good test images score higher than the good training images the threshold
-  is set on. No threshold set on training images can fix that; the guarantee assumes there is no such shift.
+- **The remaining excess is mostly a validation/test shift, not sample size.** The mean is still above 5% because
+  of a few categories: leather and carpet (both methods), wood, toothbrush, and hazelnut at 256 px. Tested below
+  ([Do good test images score like the calibration images?](#do-good-test-images-score-like-the-calibration-images-not-on-leather-carpet-and-zipper)):
+  leather, carpet and zipper are shifted for both methods, hazelnut at 256 px is a handful of outlying images, and
+  toothbrush is within chance for 12 calibration images. No threshold set on training images can fix a shift; the
+  guarantee assumes there is none.
 - **PatchCore reproduced exactly.** Its image AUROC and percentile-threshold metrics match the first run to within
   0.0001, a check that the Kaggle and Colab runs are comparable.
 
@@ -197,7 +199,7 @@ the cap with early stopping and the scoring changes account for the difference.
 
 ## Follow-up experiments
 
-Three questions the benchmark left open. The first two were run on a Kaggle Tesla T4 with
+Four questions the benchmark left open. The first two were run on a Kaggle Tesla T4 with
 [`kaggle/run_benchmark_kernel.py`](kaggle/run_benchmark_kernel.py) (`RUN = "followups"`), the same 5 seeds and the
 same train/validation splits as the first (100-epoch) benchmark run, so each test image is scored by both runs and the comparisons are
 paired. The first benchmark run (100 epochs) was on Colab and these on Kaggle; the training code for the default `shared` setting is
@@ -296,6 +298,50 @@ Spread is the test AUROC of the best minus the worst of the four methods for tha
 Regenerate with `python -m defect_detection.selection` (defaults: the headline runs, plus the 100-epoch and follow-up
 runs as summary rows), or `--runs <run dirs>` for others.
 
+### Do good test images score like the calibration images? Not on leather, carpet and zipper.
+
+The conformal threshold promises at most 5% false positives *if* good test images are exchangeable with the good
+calibration images held out from the training folder. Every headline run saved both sets of scores, so this is
+checked without retraining (`python -m defect_detection.shift`). Per category and seed it measures the bulk shift
+(shift AUC = P(good test score > calibration score), 0.5 = none, with a one-sided Mann-Whitney test) and whether the
+FPR is higher than exchangeability allows for these sample sizes (a permutation test that re-splits the pooled good
+scores at random).
+
+| Run | FPR expected if exchangeable | FPR | Shifted (shift AUC ≥ 0.6, p < 0.05) | FPR without them | FPR, half of good test images added to calibration | Recall change |
+|---|---|---|---|---|---|---|
+| Reconstruction 128×128 | 0.044 | 0.092 | carpet, leather, zipper | 0.058 | 0.064 | −0.012 |
+| Reconstruction 256×256 | 0.044 | 0.074 | carpet, leather | 0.078 | 0.065 | −0.010 |
+| PatchCore 128×128 | 0.044 | 0.089 | carpet, leather, wood, zipper | 0.044 | 0.065 | −0.004 |
+| PatchCore 256×256 | 0.044 | 0.098 | carpet, leather, metal_nut, zipper | 0.074 | 0.073 | −0.016 |
+
+![Calibration vs. good test score distributions, seed 0](results/score_shift.png)
+
+- **Leather, carpet and zipper are shifted, and it is in the images, not the model.** Leather's good test images
+  score above almost all calibration images (shift AUC 0.88–0.94 except reconstruction 256 px, 0.75); carpet is at
+  0.64–0.76 and zipper at 0.59–0.67 in all four runs. PatchCore has no early stopping, so it cannot be the reuse of
+  the calibration images for model selection, and the two methods flag the *same* good test images (leather
+  005/013/024/025, zipper 021/022/027, carpet 014 at 128 px). Wood and metal nut are shifted for PatchCore only, at
+  one size each.
+- **A bulk shift does not always break the threshold.** Reconstruction at 256 px shifts leather (0.75) but its
+  calibration tail is long enough that no good test image crosses it (FPR 0.00), and reconstruction carpet's FPR
+  (0.08–0.10) is within what chance allows (permutation p ≈ 0.25). Where it does break, it breaks badly: leather
+  128 px 0.48, PatchCore carpet 0.26 / 0.33.
+- **Hazelnut at 256 px is outliers, not a shift.** No bulk shift (0.59, p = 0.07; PatchCore 0.35–0.40), but an FPR
+  of 0.225 that exchangeability almost never produces (p = 0.002), driven by 8 specific good images that
+  reconstruction at 256 px scores high in at least 4 of 5 seeds. **Toothbrush is sample size**: with 12 calibration
+  images the threshold is the largest score (expected FPR 1/13 = 7.7%), and 1–3 of 12 good test images above it is
+  within chance (p 0.11–0.49). The other categories over 5% (grid, wood, cable, screw, …) are also within chance.
+- **So the threshold works as promised where its assumption holds.** Without the shifted categories the mean FPR is
+  0.044–0.078, against 0.044 expected, and the higher end comes from hazelnut and toothbrush at 256 px.
+- **Calibrating on test-like images helps, but a few are not enough.** Adding a random half of the good test images
+  to the calibration set (FPR measured on the other half) lowers the mean FPR to 0.064–0.073 for 0.4–1.6 points of
+  recall, and leather 128 px from 0.48 to 0.15. It does not reach 5%, because 6–30 new images join 12–78 old ones.
+  This uses test images, so it is a diagnostic, not a result: a deployment should calibrate on good images from the
+  production line itself, and could use the shift AUC on incoming good images as a drift check.
+
+Full per-category tables, including the good test images flagged in most seeds: [`results/score_shift.md`](results/score_shift.md).
+Regenerate with `python -m defect_detection.shift` (defaults: the four headline runs).
+
 ## What changed from the original Colab notebook
 
 The project began as an exploratory Colab notebook, kept unchanged (outputs stripped) in
@@ -341,7 +387,7 @@ data/mvtec_anomaly_detection/bottle/{train/good, test/<defect types + good>, gro
 **Run:**
 ```bash
 python -m defect_detection.run --category bottle --seeds 0 1 2 3 4   # writes results/bottle/
-pytest tests                                                         # 32 tests, no dataset or download needed
+pytest tests                                                         # 33 tests, no dataset or download needed
 ```
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
@@ -382,11 +428,12 @@ defect_detection/
   benchmark.py  all 15 categories, one shared encoder, summary tables
   compare.py    paired bootstrap of the AUROC difference between two runs, from saved scores
   selection.py  how often the label-free CutPaste selector picks the test-best score, from saved metrics
+  shift.py      validation/test score shift and its effect on the conformal threshold, from saved metrics
 kaggle/         GPU job script and metadata (same experiments as the Colab notebook)
 notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark);
                 archive_100ep_percentile/ (first benchmark); epochs200/ and holdout_split/ (follow-up experiments);
-                cutpaste_selection.md (selector check)
+                cutpaste_selection.md (selector check); score_shift.{md,png} (validation/test shift)
 tests/          unit tests on a synthetic MVTec-style folder
 ```
 
@@ -398,8 +445,9 @@ tests/          unit tests on a synthetic MVTec-style folder
 - PatchCore is the stronger method on these features; longer training (200 epochs) narrowed the gap by only about 0.01.
 - Pixel metrics are at input resolution (128 or 256 px), not MVTec's full resolution.
 - The validation threshold rests on a few dozen good images per category. The conformal rule corrects for their
-  small number, but not for a shift between them and the good test images, so it still fails on leather at 128 px.
-  A deployment would need a larger, representative normal set to fix a reliable operating point.
+  small number, but not for a shift between them and the good test images: leather, carpet and zipper's good test
+  images score higher than the training-folder images, so the threshold fails there (worst: leather at 128 px).
+  A deployment would need a larger normal set drawn from the production line to fix a reliable operating point.
 
 ## License
 
