@@ -17,10 +17,11 @@ class Config:
     val_split: float = 0.2  # share of the (all-good) train set held out (see `holdout`)
     # How the held-out good images are used. "shared" (the published results): the same images pick the best
     # epoch AND set the decision threshold and the CutPaste score selection. Picking the epoch with the lowest
-    # loss on them biases their anomaly scores low, so the threshold comes out too low and the false-positive
-    # rate on new good images too high. "split": a random half picks the epoch, the other half (never seen by
-    # training or early stopping) sets the threshold and the selection. The training images are the same either
-    # way, so comparing the two isolates the bias; the price is half as many images behind each decision.
+    # loss on them could bias their anomaly scores low, and so the threshold too low. "split": a random half picks
+    # the epoch, the other half (never seen by training or early stopping) sets the threshold and the selection.
+    # The training images are the same either way, so comparing the two isolates the bias; the price is half as
+    # many images behind each decision. Measured in results/holdout_split: no measurable bias, while halving the
+    # images loosened the threshold, so "shared" stays the default.
     holdout: str = "shared"
     early_stop_patience: int = 6
     # Patience resets only on a relative val-loss improvement larger than this. Otherwise the vanishing

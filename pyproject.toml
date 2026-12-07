@@ -1,0 +1,13 @@
+# Tool configuration only; the package is used from the repository root (python -m defect_detection.run ...).
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# The archived notebook is kept exactly as it was; the Colab notebooks use shell magics.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

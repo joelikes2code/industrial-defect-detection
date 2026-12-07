@@ -5,6 +5,16 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .  # settings in pyproject.toml
+
   pytest:
     runs-on: ubuntu-latest
     steps:
@@ -17,3 +27,9 @@ jobs:
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
       - run: python -m pytest -q tests
+      # The analysis scripts read only committed results: rerun them and check the tables are unchanged.
+      - run: |
+          python -m defect_detection.compare --img-size 128 256
+          python -m defect_detection.selection
+          python -m defect_detection.shift
+          git diff --exit-code -- 'results/*.md' 'results/*.json'

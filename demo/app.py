@@ -43,7 +43,8 @@ def load_or_train(cfg: Config, seed: int, encoder: FrozenResNet18Features, devic
     tr_idx, va_idx = split_indices(len(feats), cfg.val_split, seed)
     result = train_decoders(feats.subset(tr_idx), feats.subset(va_idx), cfg, seed, device)
     stats = level_stats(result.model, feats.subset(tr_idx), cfg, device)
-    val_maps = maps_for(compute_level_maps(result.model, feats.subset(va_idx), cfg, device), cfg.score_method, stats, cfg)
+    val_levels = compute_level_maps(result.model, feats.subset(va_idx), cfg, device)
+    val_maps = maps_for(val_levels, cfg.score_method, stats, cfg)
     threshold = calibrated_threshold(scores_for(val_maps, cfg.score_method, cfg).numpy(), cfg)
     ckpt.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"decoders": result.model.state_dict(), "level_stats": asdict(stats), "threshold": threshold}, ckpt)
@@ -80,7 +81,8 @@ def build_app(cfg: Config, seed: int = 0):
                          "(set on good validation images to flag at most 5% of good images).")
 
     test_dir = Path(cfg.data_root) / cfg.category / "test"
-    examples = [[str(sorted(d.glob("*.png"))[0])] for d in sorted(test_dir.iterdir()) if d.is_dir()] if test_dir.is_dir() else []
+    examples = ([[str(sorted(d.glob("*.png"))[0])] for d in sorted(test_dir.iterdir()) if d.is_dir()]
+                if test_dir.is_dir() else [])
 
     with gr.Blocks(title="Industrial defect detection") as app:
         gr.Markdown(f"## Unsupervised defect detection: MVTec AD `{cfg.category}`\n"

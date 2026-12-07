@@ -56,7 +56,7 @@ if not torch.cuda.is_available():
 try:  # some Kaggle GPU types are not supported by every torch build; fail loudly instead of running for days on CPU
     torch.ones(2, device="cuda").sum().item()
 except Exception as e:
-    raise SystemExit(f"CUDA present but unusable ({e})")
+    raise SystemExit(f"CUDA present but unusable ({e})") from e
 print("GPU:", torch.cuda.get_device_name(0), "| torch", torch.__version__)
 
 for out, args in JOBS:
