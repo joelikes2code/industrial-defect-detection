@@ -314,8 +314,8 @@ def test_selection_records_hits_regret_and_ties():
     methods = ("raw_topk", "raw_smoothmax", "std_topk", "std_smoothmax")
 
     def seed(test, synth):
-        return {**{f"image_auroc_{m}": v for m, v in zip(methods, test)},
-                **{f"synthetic_val_auroc_{m}": v for m, v in zip(methods, synth)}}
+        return {**{f"image_auroc_{m}": v for m, v in zip(methods, test, strict=True)},
+                **{f"synthetic_val_auroc_{m}": v for m, v in zip(methods, synth, strict=True)}}
 
     metrics = {"config": {"score_method": "std_smoothmax"},
                "per_seed": {"0": seed([0.90, 0.80, 0.95, 0.85], [0.7, 0.6, 0.9, 0.8]),   # picks the test-best

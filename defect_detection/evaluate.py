@@ -196,7 +196,7 @@ def headline_metrics(maps: torch.Tensor, scores: np.ndarray, val_scores: np.ndar
         "pixel_auroc": float(roc_auc_score(gt.ravel(), maps.numpy().ravel())),
         "aupro_30": aupro(maps.numpy(), gt),
         "iou_top_percent_defects": float(np.mean([
-            top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect])
+            top_percent_iou(m, g, cfg.iou_top_percent) for m, g in zip(maps.numpy()[defect], gt[defect], strict=True)
         ])),
         **threshold_metrics(scores, val_scores, labels, cfg),
         # Every rule, under its own name, so a run can be compared with runs made under the other rule.
@@ -230,6 +230,6 @@ def evaluate(test: LevelMaps, val: LevelMaps, stats: LevelStats, labels: np.ndar
         metrics["saliency_pixel_auroc"] = float(roc_auc_score(gt_flat, sal.ravel()))
         metrics["saliency_aupro_30"] = aupro(sal, gt)
         metrics["saliency_iou_top_percent_defects"] = float(np.mean([
-            top_percent_iou(s, g, cfg.iou_top_percent) for s, g in zip(sal[defect], gt[defect])
+            top_percent_iou(s, g, cfg.iou_top_percent) for s, g in zip(sal[defect], gt[defect], strict=True)
         ]))
     return metrics

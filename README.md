@@ -1,17 +1,42 @@
 # Explainable Industrial Defect Detection
 
+[![tests](https://github.com/joelikes2code/industrial-defect-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/joelikes2code/industrial-defect-detection/actions/workflows/tests.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/joelikes2code/industrial-defect-detection/blob/main/notebooks/industrial_defect_detection.ipynb)
 
 Unsupervised visual inspection on [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad): a model
 trained **only on defect-free products** flags defective ones and shows *where* the defect is, with no defect
 examples needed for training.
 
-**Start here:** the project began as a notebook that reported image AUROC **0.28**, worse than random. The model
-was fine; the evaluation had three bugs (inverted labels, scoring normalized maps, thresholds tuned on the test set).
-Fixing them gave 0.96 on the same model. The [postmortem](#what-changed-from-the-original-colab-notebook) explains
-each one and the test that now guards against it.
-
 ![Example detections: original, feature-reconstruction heatmap, gradient saliency, ground-truth mask](results/bottle/examples.png)
+
+*Example detections on `bottle` (early 128 px run). Left to right: image, feature-reconstruction heatmap, gradient
+saliency, ground-truth mask.*
+
+## Highlights
+
+- **Two methods on the same frozen ResNet18 features, all 15 MVTec AD categories, 5 seeds.** The
+  feature-reconstruction model reaches a mean image AUROC of **0.893** (128 px) and **0.864** (256 px); the PatchCore
+  baseline **0.940** and **0.977**. PatchCore is clearly the stronger method (256 px gap 0.113, paired bootstrap 95% CI
+  0.097 to 0.130); the reconstruction model is a well-instrumented learning baseline, not a competitive method.
+  [Full results](#results-all-15-mvtec-ad-categories).
+- **The heatmap is the explanation.** The reconstruction-error map beats gradient saliency at localizing defects on all
+  15 categories at both sizes (pixel AUROC 0.937 vs. 0.792 at 128 px).
+- **No modelling decision uses test labels.** The image score was fixed before the benchmark was run, the
+  accept/reject threshold is a split-conformal quantile of held-out good images, and the choice among score
+  variants is made by a label-free CutPaste selector.
+- **The operating point is checked, not assumed.** On the same runs the conformal threshold lowers the mean
+  false-positive rate on good images from 0.120 to 0.092 at 128 px, but some categories still flag far more than 5%.
+  A follow-up traces most of that to a validation/test shift on leather, carpet and zipper
+  ([score shift](#do-good-test-images-score-like-the-calibration-images-not-on-leather-carpet-and-zipper)).
+- **It started from a broken notebook.** The project began as a notebook that reported image AUROC **0.28**, worse
+  than random. The model was fine; the evaluation had three bugs (inverted labels, scoring normalized maps,
+  thresholds tuned on the test set). Fixing them gave 0.96 on the same model. The [postmortem](#what-changed-from-the-original-colab-notebook) explains
+  each one and the test that now guards against it.
+
+**Contents:** [Method](#method) · [Results](#results-all-15-mvtec-ad-categories) ·
+[Follow-up experiments](#follow-up-experiments) · [Early `bottle` run](#early-single-category-run-bottle) ·
+[Notebook postmortem](#what-changed-from-the-original-colab-notebook) · [Usage](#usage) · [Demo](#demo) ·
+[Project structure](#project-structure) · [Limitations](#limitations)
 
 ## Method
 
@@ -25,52 +50,20 @@ each one and the test that now guards against it.
 4. **Image score.** Default `std_smoothmax`: each level's error is z-scored with training-image statistics, the
    two are averaged, and the score is the maximum of the Gaussian-smoothed map. This default was fixed **before**
    the full benchmark was run. The other three combinations of the two choices (raw `0.2/0.8` weighting instead of
-   z-scoring, and/or the mean of the top 0.5% of pixels instead of the smoothed max) are always reported as ablations, and a label-free selector picks among them using CutPaste-style synthetic
-   defects pasted onto good validation images (no test labels).
+   z-scoring, and/or the mean of the top 0.5% of pixels instead of the smoothed max) are always reported as
+   ablations, and a label-free selector picks among them using CutPaste-style synthetic defects pasted onto good
+   validation images (no test labels).
 5. **Explanations.** The anomaly map itself, plus a gradient saliency map (|∂score/∂pixel|) for comparison.
 6. **Baseline.** PatchCore (10% coreset memory bank, nearest-patch distance) on the **same** frozen
    `layer2`+`layer3` features, so the comparison isolates the method rather than the backbone.
+7. **Decision threshold.** The accept/reject threshold is a split-conformal quantile of the anomaly scores of held-out
+   **good** images: with n of them, the ⌈0.95·(n+1)⌉-th smallest. If new good images look like the held-out ones,
+   at most 5% of them are flagged on average, whatever n is. It is never fitted on test labels.
 
 Because the encoder is frozen and there is no augmentation, its features are computed once and only the
 decoders are trained. Training runs up to 200 epochs with early stopping on validation loss. The first benchmark
 used a 100-epoch cap, which turned out to be too short (see [follow-up experiments](#follow-up-experiments)), so the
 benchmark below was rerun at 200.
-
-7. **Decision threshold.** The accept/reject threshold is a split-conformal quantile of the anomaly scores of held-out
-   **good** images: with n of them, the ⌈0.95·(n+1)⌉-th smallest. If new good images look like the held-out ones,
-   at most 5% of them are flagged on average, whatever n is. It is never fitted on test labels.
-
-## Results: MVTec AD `bottle`
-
-Test set: 83 images (63 defective across 3 defect types, 20 good). Mean ± std over **5 seeds**
-(each seed changes decoder initialization, batch order and the train/validation split of the good images).
-128×128 input, CPU. *This is the first, earlier configuration (20 epochs, raw top-k score); it is kept because
-it documents the notebook fixes below. With the current configuration `bottle` reaches 0.988 image AUROC at
-128 px (see the full benchmark).*
-
-| Metric | Value |
-|---|---|
-| **Image AUROC**: defective images ranked above good ones | **0.961 ± 0.003** |
-| **Pixel AUROC**: anomaly map, all test pixels | **0.970 ± 0.000** |
-| IoU, top 5% of anomaly map vs. mask (defective images) | 0.348 ± 0.003 |
-| Pixel AUROC, gradient saliency | 0.861 ± 0.001 |
-| IoU, top 5% of saliency vs. mask (defective images) | 0.185 ± 0.002 |
-| Defect recall at validation threshold | 0.71 ± 0.16 |
-| False-positive rate on good images at validation threshold | 0.06 ± 0.02 |
-
-The decision threshold in this early run is the plain 95th percentile of anomaly scores on held-out **good**
-validation images (the benchmark below uses the conformal quantile instead). No threshold is fitted on test labels. Full numbers per seed, plus training curves:
-[`results/bottle/metrics.json`](results/bottle/metrics.json).
-
-<img src="results/bottle/roc.png" width="380" alt="Image-level ROC curves for 5 seeds">
-
-**How to read these numbers:**
-- **The heatmap is a better explanation than gradient saliency** (pixel AUROC 0.97 vs. 0.86, IoU 0.35 vs. 0.18).
-  Saliency is noisy and spreads over the whole bottle interior. The reconstruction error lands on the defect.
-- **Ranking is strong, but the hard accept/reject decision is the weak point.** With only 41 good validation
-  images, the 95th-percentile threshold varies a lot from seed to seed, and recall swings with it (0.71 ± 0.16).
-  Small defects (`broken_small`) are the ones that slip under it, as in the figure above.
-- **Context:** the PatchCore baseline on the same features reaches 0.998 on `bottle` at 128 px and 1.000 at 256 px.
 
 ## Results: all 15 MVTec AD categories
 
@@ -342,6 +335,39 @@ scores at random).
 Full per-category tables, including the good test images flagged in most seeds: [`results/score_shift.md`](results/score_shift.md).
 Regenerate with `python -m defect_detection.shift` (defaults: the four headline runs).
 
+## Early single-category run: `bottle`
+
+Test set: 83 images (63 defective across 3 defect types, 20 good). Mean ± std over **5 seeds**
+(each seed changes decoder initialization, batch order and the train/validation split of the good images).
+128×128 input, CPU. *This is the first, earlier configuration (20 epochs, raw top-k score); it is kept because
+it documents the notebook fixes below. With the current configuration `bottle` reaches 0.988 image AUROC at
+128 px (see the [full benchmark](#results-all-15-mvtec-ad-categories)).*
+
+| Metric | Value |
+|---|---|
+| **Image AUROC**: defective images ranked above good ones | **0.961 ± 0.003** |
+| **Pixel AUROC**: anomaly map, all test pixels | **0.970 ± 0.000** |
+| IoU, top 5% of anomaly map vs. mask (defective images) | 0.348 ± 0.003 |
+| Pixel AUROC, gradient saliency | 0.861 ± 0.001 |
+| IoU, top 5% of saliency vs. mask (defective images) | 0.185 ± 0.002 |
+| Defect recall at validation threshold | 0.71 ± 0.16 |
+| False-positive rate on good images at validation threshold | 0.06 ± 0.02 |
+
+The decision threshold in this early run is the plain 95th percentile of anomaly scores on held-out **good**
+validation images (the full benchmark uses the conformal quantile instead). No threshold is fitted on test labels.
+Full numbers per seed, plus training curves:
+[`results/bottle/metrics.json`](results/bottle/metrics.json).
+
+<img src="results/bottle/roc.png" width="380" alt="Image-level ROC curves for 5 seeds">
+
+**How to read these numbers:**
+- **The heatmap is a better explanation than gradient saliency** (pixel AUROC 0.97 vs. 0.86, IoU 0.35 vs. 0.18).
+  Saliency is noisy and spreads over the whole bottle interior. The reconstruction error lands on the defect.
+- **Ranking is strong, but the hard accept/reject decision is the weak point.** With only 41 good validation
+  images, the 95th-percentile threshold varies a lot from seed to seed, and recall swings with it (0.71 ± 0.16).
+  Small defects (`broken_small`) are the ones that slip under it, as in the figure at the top.
+- **Context:** the PatchCore baseline on the same features reaches 0.998 on `bottle` at 128 px and 1.000 at 256 px.
+
 ## What changed from the original Colab notebook
 
 The project began as an exploratory Colab notebook, kept unchanged (outputs stripped) in
@@ -369,6 +395,8 @@ Plus: seeded multi-run evaluation, early stopping on validation loss, and a pack
 
 ## Usage
 
+### Setup
+
 ```bash
 git clone https://github.com/joelikes2code/industrial-defect-detection.git
 cd industrial-defect-detection
@@ -384,7 +412,8 @@ about 150 MB, is enough) and place it like this:
 data/mvtec_anomaly_detection/bottle/{train/good, test/<defect types + good>, ground_truth/<defect types>}
 ```
 
-**Run:**
+### One category
+
 ```bash
 python -m defect_detection.run --category bottle --seeds 0 1 2 3 4   # writes results/bottle/
 pytest tests                                                         # 33 tests, no dataset or download needed
@@ -392,14 +421,15 @@ pytest tests                                                         # 33 tests,
 Other MVTec categories work with `--category <name>`. The α/β layer weights and top-k were chosen on `bottle`
 in the original notebook and are not tuned for other categories.
 
-**Full benchmark** (all 15 categories, 5 seeds; on a T4 GPU about 42 min at 128 px and 71 min at 256 px for
-reconstruction, 13 and 73 min for PatchCore; much longer on CPU):
+### Full benchmark
+
+All 15 categories, 5 seeds; on a T4 GPU about 42 min at 128 px and 71 min at 256 px for
+reconstruction, 13 and 73 min for PatchCore; much longer on CPU:
 ```bash
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4                    # results/128px/
 python -m defect_detection.benchmark --img-size 128 --seeds 0 1 2 3 4 --method patchcore # results/patchcore_128px/
 ```
-`--resume` skips categories already in the run's `summary.json`. Once both methods have run at a size,
-`python -m defect_detection.compare --img-size 128 256` writes the paired comparison from the saved test scores.
+`--resume` skips categories already in the run's `summary.json`.
 `--epochs N` (default 200) sets the epoch cap and the cosine-schedule length together. `--threshold-rule percentile`
 reproduces the first run's threshold (default `conformal`; every run reports both). `--holdout split` uses one half of the
 held-out good images for early stopping and the other half for the threshold and score selection (default `shared`,
@@ -408,8 +438,37 @@ were produced with the Kaggle GPU job in `kaggle/`, which clones this repo at a 
 (`kaggle kernels push -p kaggle --accelerator NvidiaTeslaT4`). [`notebooks/colab_benchmark.ipynb`](notebooks/colab_benchmark.ipynb)
 does the same on Colab (it produced the first, 100-epoch run).
 
-Or open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge above. It clones
-this repo and reads the dataset from your Google Drive.
+### Analyses from saved results
+
+These read the committed `metrics.json` files (per-image test scores and calibration scores), so they need no
+dataset, GPU or retraining:
+
+```bash
+python -m defect_detection.compare --img-size 128 256   # paired bootstrap: reconstruction vs. PatchCore
+python -m defect_detection.selection                    # how often the CutPaste selector picks the test-best score
+python -m defect_detection.shift                        # validation/test score shift and the conformal threshold
+```
+
+### Notebook
+
+Open the [notebook](notebooks/industrial_defect_detection.ipynb) in Colab with the badge at the top. It clones
+this repo, reads the dataset from your Google Drive and runs one category.
+
+## Demo
+
+A local [Gradio](https://www.gradio.app/) app: upload a product image and get the anomaly heatmap, the image score
+and an accept/reject verdict at the conformal threshold.
+
+```bash
+pip install -r requirements.txt -r demo/requirements.txt
+python -m demo.app --category bottle
+```
+
+The first start trains the decoders for one seed (about a minute on a laptop CPU at 128 px) and caches them in
+`checkpoints/`; later starts load the checkpoint. The heatmap is coloured on a fixed scale (0 to twice the
+threshold), not min-max per image, so a good image does not look as hot as a defective one. It needs the MVTec AD
+category locally, for training and for the example images, and is meant to run locally only (the dataset is
+non-commercial).
 
 ## Project structure
 
@@ -434,14 +493,16 @@ notebooks/      Colab-ready notebook; archive/ holds the original exploration
 results/        bottle/ (early CPU run, with figures); {128px,256px} and patchcore_{128px,256px} (full benchmark);
                 archive_100ep_percentile/ (first benchmark); epochs200/ and holdout_split/ (follow-up experiments);
                 cutpaste_selection.md (selector check); score_shift.{md,png} (validation/test shift)
-tests/          unit tests on a synthetic MVTec-style folder
+demo/           local Gradio app: heatmap, score and accept/reject verdict for an uploaded image
+tests/          unit tests on a synthetic MVTec-style folder (run in CI on every push)
 ```
 
 ## Limitations
 
 - Test sets are small (12–60 good images per category). The ± values are seed-to-seed spread; the test-set
   sampling uncertainty is larger, especially for recall and FPR on categories such as toothbrush and wood.
-- Hyperparameters (layer weights, top-k, epochs) were chosen on `bottle` only and applied unchanged everywhere.
+- Layer weights and top-k were chosen on `bottle` only, and the 200-epoch cap on grid, screw and capsule; all are
+  applied unchanged to every category.
 - PatchCore is the stronger method on these features; longer training (200 epochs) narrowed the gap by only about 0.01.
 - Pixel metrics are at input resolution (128 or 256 px), not MVTec's full resolution.
 - The validation threshold rests on a few dozen good images per category. The conformal rule corrects for their

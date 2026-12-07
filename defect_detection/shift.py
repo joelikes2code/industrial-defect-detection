@@ -158,8 +158,8 @@ def fmt_p(p: float) -> str:
 
 
 def run_table(r: dict) -> list[str]:
-    lines = ["| Category | n cal / good test | Shift AUC | Shift p | Good median at cal quantile | Expected FPR | FPR | FPR p | "
-             "Flagged good imgs | FPR → recalibrated | Recall → recalibrated | Verdict |",
+    lines = ["| Category | n cal / good test | Shift AUC | Shift p | Good median at cal quantile | Expected FPR | "
+             "FPR | FPR p | Flagged good imgs | FPR → recalibrated | Recall → recalibrated | Verdict |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for cat, c in r["categories"].items():
         b = "**" if c["verdict"] in ("shift", "tail outliers") else ""
@@ -173,8 +173,8 @@ def run_table(r: dict) -> list[str]:
 
 
 def summary_table(runs: list[dict]) -> list[str]:
-    lines = ["| Run | Expected FPR | Mean FPR | Shifted categories (shift AUC ≥ 0.6, p < 0.05) | Mean FPR without them | "
-             "Over 5% FPR, by verdict | Mean FPR, recalibrated | Recall → recalibrated |",
+    lines = ["| Run | Expected FPR | Mean FPR | Shifted categories (shift AUC ≥ 0.6, p < 0.05) | "
+             "Mean FPR without them | Over 5% FPR, by verdict | Mean FPR, recalibrated | Recall → recalibrated |",
              "|---|---|---|---|---|---|---|---|"]
     for r in runs:
         cs = r["categories"]
@@ -185,10 +185,12 @@ def summary_table(runs: list[dict]) -> list[str]:
             if c["mean_fpr"] > TARGET:
                 over.setdefault(c["verdict"], []).append(k)
         over_s = "; ".join(f"{v}: {', '.join(ks)}" for v, ks in over.items()) or "none"
-        mean = lambda key: np.mean([c[key] for c in cs.values()])
-        lines.append(f"| {r['label']} | {mean('expected_fpr'):.3f} | {mean('mean_fpr'):.3f} | {', '.join(shifted) or 'none'} | "
-                     f"{np.mean(rest):.3f} | {over_s} | {mean('mean_fpr_recalibrated'):.3f} | "
-                     f"{mean('mean_recall'):.3f} → {mean('mean_recall_recalibrated'):.3f} |")
+        m = {key: np.mean([c[key] for c in cs.values()]) for key in
+             ("expected_fpr", "mean_fpr", "mean_fpr_recalibrated", "mean_recall", "mean_recall_recalibrated")}
+        lines.append(f"| {r['label']} | {m['expected_fpr']:.3f} | {m['mean_fpr']:.3f} | "
+                     f"{', '.join(shifted) or 'none'} | {np.mean(rest):.3f} | {over_s} | "
+                     f"{m['mean_fpr_recalibrated']:.3f} | "
+                     f"{m['mean_recall']:.3f} → {m['mean_recall_recalibrated']:.3f} |")
     return lines
 
 
